@@ -1,56 +1,50 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
 namespace Api.Models;
 
 public sealed class Bidang : IEntity
 {
-    public Guid Uuid { get; init; }
+    public Guid Uuid { get; set; }
 
+    [Column("bidang")]
     [JsonPropertyName("bidang")]
-    public string NamaBidang { get; init; } = string.Empty;
+    public string NamaBidang { get; set; } = string.Empty;
 }
 
 public sealed class BidangInput
 {
     [Required, MaxLength(255)]
-    public string? Bidang { get; init; }
-}
-
-public sealed class JenisPelatihan : IEntity
-{
-    public Guid Uuid { get; init; }
-
-    [JsonPropertyName("jenis_pelatihan")]
-    public string NamaJenisPelatihan { get; init; } = string.Empty;
+    public string? Bidang { get; set; }
 }
 
 public sealed class JenisPelatihanInput
 {
     [Required, MaxLength(255)]
-    public string? JenisPelatihan { get; init; }
+    public string? JenisPelatihan { get; set; }
 }
 
 public sealed class PangkatGolongan : IEntity
 {
-    public Guid Uuid { get; init; }
-    public string Jenjang { get; init; } = string.Empty;
-    public string Pangkat { get; init; } = string.Empty;
-    public string Golongan { get; init; } = string.Empty;
-    public string Ruang { get; init; } = string.Empty;
+    public Guid Uuid { get; set; }
+    public string Jenjang { get; set; } = string.Empty;
+    public string Pangkat { get; set; } = string.Empty;
+    public string Golongan { get; set; } = string.Empty;
+    public string Ruang { get; set; } = string.Empty;
 }
 
 public sealed class PangkatGolonganInput
 {
     [Required, MaxLength(255)]
-    public string? Jenjang { get; init; }
+    public string? Jenjang { get; set; }
 
     [Required, MaxLength(255)]
-    public string? Pangkat { get; init; }
+    public string? Pangkat { get; set; }
 
     [Required, MaxLength(255)]
-    public string? Golongan { get; init; }
+    public string? Golongan { get; set; }
 
     [Required, MaxLength(255)]
-    public string? Ruang { get; init; }
+    public string? Ruang { get; set; }
 }

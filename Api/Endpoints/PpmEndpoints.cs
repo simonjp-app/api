@@ -1,166 +1,103 @@
 using Api.Data;
 using Api.Models;
-using Npgsql;
-using NpgsqlTypes;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Endpoints;
 
 public static class PpmEndpoints
 {
-    private const string Table = "ppms";
     private const string Route = "/ppm";
 
-    private const string SelectSql =
-        """
-        SELECT pp.uuid, pp.pegawai_uuid, p.uuid, p.nip, p.nama,
-               pp.nomor_surat, pp.materi_pengembangan,
-               pp.tanggal_pelaksanaan, pp.jumlah_jam_pelatihan
-        FROM ppms pp
-        JOIN pegawais p ON p.uuid = pp.pegawai_uuid
-        """;
-
-    private const string InsertSql =
-        """
-        INSERT INTO ppms (
-            pegawai_uuid, nomor_surat, materi_pengembangan, tanggal_pelaksanaan, jumlah_jam_pelatihan
-        )
-        VALUES (
-            @pegawai_uuid, @nomor_surat, @materi_pengembangan, @tanggal_pelaksanaan, @jumlah_jam_pelatihan
-        )
-        RETURNING uuid
-        """;
-
-    private const string UpdateSql =
-        """
-        UPDATE ppms
-        SET pegawai_uuid = @pegawai_uuid,
-            nomor_surat = @nomor_surat,
-            materi_pengembangan = @materi_pengembangan,
-            tanggal_pelaksanaan = @tanggal_pelaksanaan,
-            jumlah_jam_pelatihan = @jumlah_jam_pelatihan,
-            updated_at = now()
-        WHERE uuid = @uuid
-        """;
-
-    public static void MapPpm(this IEndpointRouteBuilder app, Database database)
+    public static void MapPpm(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup(Route).WithTags("PPM");
 
-        group.MapGet("", async (CancellationToken cancellationToken) =>
+        group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(
-                $"{SelectSql} ORDER BY pp.tanggal_pelaksanaan DESC, pp.uuid",
-                Map,
-                cancellationToken: cancellationToken);
+            var items = await Query(db)
+                .OrderByDescending(ppm => ppm.TanggalPelaksanaan)
+                .ThenBy(ppm => ppm.Uuid)
+                .ToListAsync(cancellationToken);
 
             return Results.Ok(items);
         });
 
-        group.MapPost("", async (PpmInput input, CancellationToken cancellationToken) =>
+        group.MapPost("", async (PpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            var uuid = await database.ScalarAsync<Guid>(
-                InsertSql,
-                parameters => BindInput(parameters, input),
-                cancellationToken);
+            var entity = new Ppm();
+            Apply(input, entity);
+            db.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return Results.Created($"{Route}/{uuid}", item);
+            var created = await Query(db).SingleAsync(ppm => ppm.Uuid == entity.Uuid, cancellationToken);
+            return Results.Created($"{Route}/{entity.Uuid}", created);
         });
 
-        group.MapGet("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var entity = await Query(db).SingleOrDefaultAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+            return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPut("/{uuid:guid}", async (Guid uuid, PpmInput input, CancellationToken cancellationToken) =>
+        group.MapPut("/{uuid:guid}", async (Guid uuid, PpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            if (!await database.ExistsAsync(Table, "uuid", uuid, cancellationToken))
+            var entity = await db.Ppms.FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            await database.ExecuteAsync(
-                UpdateSql,
-                parameters =>
-                {
-                    BindInput(parameters, input);
-                    parameters.AddWithValue("uuid", uuid);
-                },
-                cancellationToken);
+            Apply(input, entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var updated = await Query(db).SingleAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+            return Results.Ok(updated);
         });
 
-        group.MapDelete("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var affected = await database.ExecuteAsync(
-                $"DELETE FROM {Table} WHERE uuid = @uuid",
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
-
-            return affected == 0 ? ApiResults.NotFound() : Results.NoContent();
-        });
-    }
-
-    private static Ppm Map(NpgsqlDataReader reader)
-    {
-        return new Ppm
-        {
-            Uuid = reader.GetGuid(0),
-            PegawaiUuid = reader.GetGuid(1),
-            Pegawai = new PegawaiRingkas
+            var entity = await db.Ppms.FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
-                Uuid = reader.GetGuid(2),
-                Nip = reader.GetString(3),
-                Nama = reader.GetString(4)
-            },
-            NomorSurat = reader.GetString(5),
-            MateriPengembangan = reader.GetString(6),
-            TanggalPelaksanaan = reader.GetFieldValue<DateOnly>(7),
-            JumlahJamPelatihan = reader.GetInt32(8)
-        };
+                return ApiResults.NotFound();
+            }
+
+            db.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.NoContent();
+        });
     }
 
-    private static void BindInput(NpgsqlParameterCollection parameters, PpmInput input)
+    private static IQueryable<Ppm> Query(AppDbContext db)
     {
-        parameters.Add(Database.Param("pegawai_uuid", input.PegawaiUuid, NpgsqlDbType.Uuid));
-        parameters.Add(Database.Param("nomor_surat", input.NomorSurat, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("materi_pengembangan", input.MateriPengembangan, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("tanggal_pelaksanaan", input.TanggalPelaksanaan, NpgsqlDbType.Date));
-        parameters.Add(Database.Param("jumlah_jam_pelatihan", input.JumlahJamPelatihan, NpgsqlDbType.Integer));
+        return db.Ppms.AsNoTracking().Include(ppm => ppm.Pegawai);
     }
 
-    private static async Task<Ppm?> GetAsync(
-        Guid uuid,
-        Database database,
-        CancellationToken cancellationToken)
+    private static void Apply(PpmInput input, Ppm entity)
     {
-        var items = await database.QueryAsync(
-            $"{SelectSql} WHERE pp.uuid = @uuid",
-            Map,
-            parameters => parameters.AddWithValue("uuid", uuid),
-            cancellationToken);
-
-        return items.Count == 0 ? null : items[0];
+        entity.PegawaiUuid = input.PegawaiUuid!.Value;
+        entity.NomorSurat = input.NomorSurat!;
+        entity.MateriPengembangan = input.MateriPengembangan!;
+        entity.TanggalPelaksanaan = input.TanggalPelaksanaan!.Value;
+        entity.JumlahJamPelatihan = input.JumlahJamPelatihan!.Value;
     }
 
     private static async Task<Dictionary<string, string[]>?> ValidateAsync(
         PpmInput input,
-        Database database,
+        AppDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = InputValidation.Validate(input);
@@ -169,7 +106,7 @@ public static class PpmEndpoints
             return errors;
         }
 
-        if (!await database.ExistsAsync("pegawais", "uuid", input.PegawaiUuid!.Value, cancellationToken))
+        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
         {
             return new Dictionary<string, string[]>
             {
@@ -183,51 +120,24 @@ public static class PpmEndpoints
 
 public static class MateriPpmEndpoints
 {
-    private const string Table = "materi_ppms";
     private const string Route = "/materi-ppm";
 
-    private const string SelectList =
-        "uuid, nomor_surat, nama_pemateri, materi_pengembangan, tanggal_pelaksanaan, link_materi, link_dokumentasi";
-
-    private const string InsertSql =
-        """
-        INSERT INTO materi_ppms (
-            nomor_surat, nama_pemateri, materi_pengembangan, tanggal_pelaksanaan, link_materi, link_dokumentasi
-        )
-        VALUES (
-            @nomor_surat, @nama_pemateri, @materi_pengembangan, @tanggal_pelaksanaan, @link_materi, @link_dokumentasi
-        )
-        RETURNING uuid
-        """;
-
-    private const string UpdateSql =
-        """
-        UPDATE materi_ppms
-        SET nomor_surat = @nomor_surat,
-            nama_pemateri = @nama_pemateri,
-            materi_pengembangan = @materi_pengembangan,
-            tanggal_pelaksanaan = @tanggal_pelaksanaan,
-            link_materi = @link_materi,
-            link_dokumentasi = @link_dokumentasi,
-            updated_at = now()
-        WHERE uuid = @uuid
-        """;
-
-    public static void MapMateriPpm(this IEndpointRouteBuilder app, Database database)
+    public static void MapMateriPpm(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup(Route).WithTags("Materi PPM");
 
-        group.MapGet("", async (CancellationToken cancellationToken) =>
+        group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(
-                $"SELECT {SelectList} FROM {Table} ORDER BY tanggal_pelaksanaan DESC, uuid",
-                Map,
-                cancellationToken: cancellationToken);
+            var items = await db.MateriPpms
+                .AsNoTracking()
+                .OrderByDescending(materiPpm => materiPpm.TanggalPelaksanaan)
+                .ThenBy(materiPpm => materiPpm.Uuid)
+                .ToListAsync(cancellationToken);
 
             return Results.Ok(items);
         });
 
-        group.MapPost("", async (MateriPpmInput input, CancellationToken cancellationToken) =>
+        group.MapPost("", async (MateriPpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
             var errors = InputValidation.Validate(input);
             if (errors is not null)
@@ -235,24 +145,24 @@ public static class MateriPpmEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            var uuid = await database.ScalarAsync<Guid>(
-                InsertSql,
-                parameters => BindInput(parameters, input),
-                cancellationToken);
+            var entity = new MateriPpm();
+            Apply(input, entity);
+            db.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return Results.Created($"{Route}/{uuid}", item);
+            return Results.Created($"{Route}/{entity.Uuid}", entity);
         });
 
-        group.MapGet("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var entity = await db.MateriPpms.AsNoTracking().SingleOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
+            return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPut("/{uuid:guid}", async (Guid uuid, MateriPpmInput input, CancellationToken cancellationToken) =>
+        group.MapPut("/{uuid:guid}", async (Guid uuid, MateriPpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            if (!await database.ExistsAsync(Table, "uuid", uuid, cancellationToken))
+            var entity = await db.MateriPpms.FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
                 return ApiResults.NotFound();
             }
@@ -263,65 +173,34 @@ public static class MateriPpmEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            await database.ExecuteAsync(
-                UpdateSql,
-                parameters =>
-                {
-                    BindInput(parameters, input);
-                    parameters.AddWithValue("uuid", uuid);
-                },
-                cancellationToken);
+            Apply(input, entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            return Results.Ok(entity);
         });
 
-        group.MapDelete("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var affected = await database.ExecuteAsync(
-                $"DELETE FROM {Table} WHERE uuid = @uuid",
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
+            var entity = await db.MateriPpms.FindAsync([uuid], cancellationToken);
+            if (entity is null)
+            {
+                return ApiResults.NotFound();
+            }
 
-            return affected == 0 ? ApiResults.NotFound() : Results.NoContent();
+            db.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.NoContent();
         });
     }
 
-    private static MateriPpm Map(NpgsqlDataReader reader)
+    private static void Apply(MateriPpmInput input, MateriPpm entity)
     {
-        return new MateriPpm
-        {
-            Uuid = reader.GetGuid(0),
-            NomorSurat = reader.IsDBNull(1) ? null : reader.GetString(1),
-            NamaPemateri = reader.IsDBNull(2) ? null : reader.GetString(2),
-            MateriPengembangan = reader.GetString(3),
-            TanggalPelaksanaan = reader.GetFieldValue<DateOnly>(4),
-            LinkMateri = reader.IsDBNull(5) ? null : reader.GetString(5),
-            LinkDokumentasi = reader.IsDBNull(6) ? null : reader.GetString(6)
-        };
-    }
-
-    private static void BindInput(NpgsqlParameterCollection parameters, MateriPpmInput input)
-    {
-        parameters.Add(Database.Param("nomor_surat", input.NomorSurat, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("nama_pemateri", input.NamaPemateri, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("materi_pengembangan", input.MateriPengembangan, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("tanggal_pelaksanaan", input.TanggalPelaksanaan, NpgsqlDbType.Date));
-        parameters.Add(Database.Param("link_materi", input.LinkMateri, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("link_dokumentasi", input.LinkDokumentasi, NpgsqlDbType.Varchar));
-    }
-
-    private static async Task<MateriPpm?> GetAsync(
-        Guid uuid,
-        Database database,
-        CancellationToken cancellationToken)
-    {
-        var items = await database.QueryAsync(
-            $"SELECT {SelectList} FROM {Table} WHERE uuid = @uuid",
-            Map,
-            parameters => parameters.AddWithValue("uuid", uuid),
-            cancellationToken);
-
-        return items.Count == 0 ? null : items[0];
+        entity.NomorSurat = input.NomorSurat;
+        entity.NamaPemateri = input.NamaPemateri;
+        entity.MateriPengembangan = input.MateriPengembangan!;
+        entity.TanggalPelaksanaan = input.TanggalPelaksanaan!.Value;
+        entity.LinkMateri = input.LinkMateri;
+        entity.LinkDokumentasi = input.LinkDokumentasi;
     }
 }

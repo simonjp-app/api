@@ -4,13 +4,13 @@ namespace Api.Models;
 
 public class PelatihanRecord : IEntity
 {
-    public Guid Uuid { get; init; }
-    public Guid PegawaiUuid { get; init; }
-    public PegawaiRingkas? Pegawai { get; init; }
-    public string MateriPengembangan { get; init; } = string.Empty;
-    public DateOnly TanggalPelaksanaan { get; init; }
-    public int JumlahJam { get; init; }
-    public string? Filename { get; init; }
+    public Guid Uuid { get; set; }
+    public Guid PegawaiUuid { get; set; }
+    public PegawaiRingkas? Pegawai { get; set; }
+    public string MateriPengembangan { get; set; } = string.Empty;
+    public DateOnly TanggalPelaksanaan { get; set; }
+    public int JumlahJam { get; set; }
+    public string? Filename { get; set; }
 }
 
 public sealed class BelajarMandiri : PelatihanRecord
@@ -44,17 +44,17 @@ public sealed class Workshop : PelatihanRecord
 public sealed class PelatihanInput
 {
     [Required]
-    public Guid? PegawaiUuid { get; init; }
+    public Guid? PegawaiUuid { get; set; }
 
     [Required, MaxLength(255)]
-    public string? MateriPengembangan { get; init; }
+    public string? MateriPengembangan { get; set; }
 
     [Required]
-    public DateOnly? TanggalPelaksanaan { get; init; }
+    public DateOnly? TanggalPelaksanaan { get; set; }
 
     [Required, Range(1, int.MaxValue)]
-    public int? JumlahJam { get; init; }
+    public int? JumlahJam { get; set; }
 
     [MaxLength(255)]
-    public string? Filename { get; init; }
+    public string? Filename { get; set; }
 }

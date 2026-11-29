@@ -8,10 +8,16 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - SIMON JP = aplikasi **internal** untuk monitoring jam pelatihan pegawai.
 - Sumber skema database: `dev/simon-jp.sql` (dump MariaDB, isi `dev/` di-ignore git).
 - Spesifikasi API: `openapi/simon-jp.yaml` (OpenAPI 3.0.3, satu file).
-- Repo berisi ASP.NET Core (`net11.0`) dengan endpoint CRUD sesuai spec.
+- Repo berisi ASP.NET Core (`net11.0`) dengan endpoint CRUD sesuai spec,
+  memakai EF Core + Npgsql.
 - Database asli memakai PK `bigint`. Kontrak API memakai UUID, jadi backend
-  memakai skema Postgres baru dengan PK/FK UUID di `Api/Data/schema.sql`.
-  Skema dibuat otomatis (idempoten) saat request database pertama.
+  memakai skema Postgres baru dengan PK/FK UUID. Skema dikelola lewat EF Core
+  migrations di `Api/Migrations`.
+- Terapkan migration dengan:
+
+  ```bash
+  dotnet ef database update --project Api --startup-project Api
+  ```
 
 ## Aturan API
 

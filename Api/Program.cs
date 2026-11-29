@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Api.Data;
 using Api.Endpoints;
-using Npgsql;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,9 +17,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
 
-builder.Services.AddNpgsqlDataSource(connectionString);
-builder.Services.AddSingleton<DatabaseInitializer>();
-builder.Services.AddSingleton<Database>();
+builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
 var app = builder.Build();
 
@@ -29,21 +27,20 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet("/health/db", async (NpgsqlDataSource dataSource, CancellationToken cancellationToken) =>
+app.MapGet("/health/db", async (AppDbContext db, CancellationToken cancellationToken) =>
 {
-    await using var command = dataSource.CreateCommand("select version()");
-    var version = (string?)await command.ExecuteScalarAsync(cancellationToken);
+    var version = await db.Database
+        .SqlQueryRaw<string>("select version() as \"Value\"")
+        .SingleAsync(cancellationToken);
 
     return Results.Ok(new { status = "ok", database = version });
 });
 
-var database = app.Services.GetRequiredService<Database>();
-
-app.MapMasterResources(database);
-app.MapPelatihanResources(database);
-app.MapDiklat(database);
-app.MapPpm(database);
-app.MapMateriPpm(database);
+app.MapMasterResources();
+app.MapPelatihanResources();
+app.MapDiklat();
+app.MapPpm();
+app.MapMateriPpm();
 
 app.Run();
 

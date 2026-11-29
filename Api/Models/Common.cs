@@ -7,13 +7,13 @@ public interface IEntity
 
 public sealed class PegawaiRingkas
 {
-    public Guid Uuid { get; init; }
-    public string Nip { get; init; } = string.Empty;
-    public string Nama { get; init; } = string.Empty;
+    public Guid Uuid { get; set; }
+    public string Nip { get; set; } = string.Empty;
+    public string Nama { get; set; } = string.Empty;
 }
 
-public sealed class JenisPelatihanRingkas
+public sealed class JenisPelatihanRingkas : IEntity
 {
-    public Guid Uuid { get; init; }
-    public string JenisPelatihan { get; init; } = string.Empty;
+    public Guid Uuid { get; set; }
+    public string JenisPelatihan { get; set; } = string.Empty;
 }

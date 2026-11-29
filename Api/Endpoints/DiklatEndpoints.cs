@@ -1,185 +1,109 @@
 using Api.Data;
 using Api.Models;
-using Npgsql;
-using NpgsqlTypes;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Endpoints;
 
 public static class DiklatEndpoints
 {
-    private const string Table = "diklats";
     private const string Route = "/diklat";
 
-    private const string SelectSql =
-        """
-        SELECT d.uuid, d.pegawai_uuid, p.uuid, p.nip, p.nama,
-               d.jenis_pelatihan_uuid, j.uuid, j.jenis_pelatihan,
-               d.nomor_surat, d.materi_pengembangan,
-               d.dari_tanggal_pelaksanaan, d.sampai_tanggal_pelaksanaan,
-               d.jumlah_jam_pelatihan, d.filename
-        FROM diklats d
-        JOIN pegawais p ON p.uuid = d.pegawai_uuid
-        JOIN jenis_pelatihans j ON j.uuid = d.jenis_pelatihan_uuid
-        """;
-
-    private const string InsertSql =
-        """
-        INSERT INTO diklats (
-            pegawai_uuid, jenis_pelatihan_uuid, nomor_surat, materi_pengembangan,
-            dari_tanggal_pelaksanaan, sampai_tanggal_pelaksanaan, jumlah_jam_pelatihan, filename
-        )
-        VALUES (
-            @pegawai_uuid, @jenis_pelatihan_uuid, @nomor_surat, @materi_pengembangan,
-            @dari_tanggal_pelaksanaan, @sampai_tanggal_pelaksanaan, @jumlah_jam_pelatihan, @filename
-        )
-        RETURNING uuid
-        """;
-
-    private const string UpdateSql =
-        """
-        UPDATE diklats
-        SET pegawai_uuid = @pegawai_uuid,
-            jenis_pelatihan_uuid = @jenis_pelatihan_uuid,
-            nomor_surat = @nomor_surat,
-            materi_pengembangan = @materi_pengembangan,
-            dari_tanggal_pelaksanaan = @dari_tanggal_pelaksanaan,
-            sampai_tanggal_pelaksanaan = @sampai_tanggal_pelaksanaan,
-            jumlah_jam_pelatihan = @jumlah_jam_pelatihan,
-            filename = @filename,
-            updated_at = now()
-        WHERE uuid = @uuid
-        """;
-
-    public static void MapDiklat(this IEndpointRouteBuilder app, Database database)
+    public static void MapDiklat(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup(Route).WithTags("Diklat");
 
-        group.MapGet("", async (CancellationToken cancellationToken) =>
+        group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(
-                $"{SelectSql} ORDER BY d.dari_tanggal_pelaksanaan DESC, d.uuid",
-                Map,
-                cancellationToken: cancellationToken);
+            var items = await Query(db)
+                .OrderByDescending(diklat => diklat.DariTanggalPelaksanaan)
+                .ThenBy(diklat => diklat.Uuid)
+                .ToListAsync(cancellationToken);
 
             return Results.Ok(items);
         });
 
-        group.MapPost("", async (DiklatInput input, CancellationToken cancellationToken) =>
+        group.MapPost("", async (DiklatInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            var uuid = await database.ScalarAsync<Guid>(
-                InsertSql,
-                parameters => BindInput(parameters, input),
-                cancellationToken);
+            var entity = new Diklat();
+            Apply(input, entity);
+            db.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return Results.Created($"{Route}/{uuid}", item);
+            var created = await Query(db).SingleAsync(diklat => diklat.Uuid == entity.Uuid, cancellationToken);
+            return Results.Created($"{Route}/{entity.Uuid}", created);
         });
 
-        group.MapGet("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var entity = await Query(db).SingleOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+            return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPut("/{uuid:guid}", async (Guid uuid, DiklatInput input, CancellationToken cancellationToken) =>
+        group.MapPut("/{uuid:guid}", async (Guid uuid, DiklatInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            if (!await database.ExistsAsync(Table, "uuid", uuid, cancellationToken))
+            var entity = await db.Diklats.FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            await database.ExecuteAsync(
-                UpdateSql,
-                parameters =>
-                {
-                    BindInput(parameters, input);
-                    parameters.AddWithValue("uuid", uuid);
-                },
-                cancellationToken);
+            Apply(input, entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var updated = await Query(db).SingleAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+            return Results.Ok(updated);
         });
 
-        group.MapDelete("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var affected = await database.ExecuteAsync(
-                $"DELETE FROM {Table} WHERE uuid = @uuid",
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
+            var entity = await db.Diklats.FindAsync([uuid], cancellationToken);
+            if (entity is null)
+            {
+                return ApiResults.NotFound();
+            }
 
-            return affected == 0 ? ApiResults.NotFound() : Results.NoContent();
+            db.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.NoContent();
         });
     }
 
-    private static Diklat Map(NpgsqlDataReader reader)
+    private static IQueryable<Diklat> Query(AppDbContext db)
     {
-        return new Diklat
-        {
-            Uuid = reader.GetGuid(0),
-            PegawaiUuid = reader.GetGuid(1),
-            Pegawai = new PegawaiRingkas
-            {
-                Uuid = reader.GetGuid(2),
-                Nip = reader.GetString(3),
-                Nama = reader.GetString(4)
-            },
-            JenisPelatihanUuid = reader.GetGuid(5),
-            JenisPelatihan = new JenisPelatihanRingkas
-            {
-                Uuid = reader.GetGuid(6),
-                JenisPelatihan = reader.GetString(7)
-            },
-            NomorSurat = reader.GetString(8),
-            MateriPengembangan = reader.GetString(9),
-            DariTanggalPelaksanaan = reader.GetFieldValue<DateOnly>(10),
-            SampaiTanggalPelaksanaan = reader.GetFieldValue<DateOnly>(11),
-            JumlahJamPelatihan = reader.GetInt32(12),
-            Filename = reader.IsDBNull(13) ? null : reader.GetString(13)
-        };
+        return db.Diklats
+            .AsNoTracking()
+            .Include(diklat => diklat.Pegawai)
+            .Include(diklat => diklat.JenisPelatihan);
     }
 
-    private static void BindInput(NpgsqlParameterCollection parameters, DiklatInput input)
+    private static void Apply(DiklatInput input, Diklat entity)
     {
-        parameters.Add(Database.Param("pegawai_uuid", input.PegawaiUuid, NpgsqlDbType.Uuid));
-        parameters.Add(Database.Param("jenis_pelatihan_uuid", input.JenisPelatihanUuid, NpgsqlDbType.Uuid));
-        parameters.Add(Database.Param("nomor_surat", input.NomorSurat, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("materi_pengembangan", input.MateriPengembangan, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("dari_tanggal_pelaksanaan", input.DariTanggalPelaksanaan, NpgsqlDbType.Date));
-        parameters.Add(Database.Param("sampai_tanggal_pelaksanaan", input.SampaiTanggalPelaksanaan, NpgsqlDbType.Date));
-        parameters.Add(Database.Param("jumlah_jam_pelatihan", input.JumlahJamPelatihan, NpgsqlDbType.Integer));
-        parameters.Add(Database.Param("filename", input.Filename, NpgsqlDbType.Varchar));
-    }
-
-    private static async Task<Diklat?> GetAsync(
-        Guid uuid,
-        Database database,
-        CancellationToken cancellationToken)
-    {
-        var items = await database.QueryAsync(
-            $"{SelectSql} WHERE d.uuid = @uuid",
-            Map,
-            parameters => parameters.AddWithValue("uuid", uuid),
-            cancellationToken);
-
-        return items.Count == 0 ? null : items[0];
+        entity.PegawaiUuid = input.PegawaiUuid!.Value;
+        entity.JenisPelatihanUuid = input.JenisPelatihanUuid!.Value;
+        entity.NomorSurat = input.NomorSurat!;
+        entity.MateriPengembangan = input.MateriPengembangan!;
+        entity.DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value;
+        entity.SampaiTanggalPelaksanaan = input.SampaiTanggalPelaksanaan!.Value;
+        entity.JumlahJamPelatihan = input.JumlahJamPelatihan!.Value;
+        entity.Filename = input.Filename;
     }
 
     private static async Task<Dictionary<string, string[]>?> ValidateAsync(
         DiklatInput input,
-        Database database,
+        AppDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = InputValidation.Validate(input);
@@ -196,15 +120,13 @@ public static class DiklatEndpoints
                 ["Tidak boleh lebih awal dari dari_tanggal_pelaksanaan."];
         }
 
-        if (!await database.ExistsAsync("pegawais", "uuid", input.PegawaiUuid!.Value, cancellationToken))
+        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
         {
             validationErrors["pegawai_uuid"] = ["Pegawai tidak ditemukan."];
         }
 
-        if (!await database.ExistsAsync(
-                "jenis_pelatihans",
-                "uuid",
-                input.JenisPelatihanUuid!.Value,
+        if (!await db.JenisPelatihans.AnyAsync(
+                jenisPelatihan => jenisPelatihan.Uuid == input.JenisPelatihanUuid!.Value,
                 cancellationToken))
         {
             validationErrors["jenis_pelatihan_uuid"] = ["Jenis pelatihan tidak ditemukan."];

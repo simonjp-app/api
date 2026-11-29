@@ -1,70 +1,42 @@
 using Api.Data;
 using Api.Models;
-using Npgsql;
-using NpgsqlTypes;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Endpoints;
 
-public sealed class MasterTable<TDto, TInput>(
-    string table,
-    string orderBy,
-    (string Name, NpgsqlDbType Type)[] columns,
-    Func<NpgsqlDataReader, TDto> map,
-    Func<TInput, object?[]> values)
-    where TDto : IEntity
+public sealed class MasterResource<TEntity, TInput>(
+    string route,
+    string tag,
+    Func<TInput, TEntity> create,
+    Action<TInput, TEntity> update,
+    Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> order)
+    where TEntity : class, IEntity
     where TInput : class
 {
-    public string Table { get; } = table;
-    public string OrderBy { get; } = orderBy;
-    public (string Name, NpgsqlDbType Type)[] Columns { get; } = columns;
-    public Func<NpgsqlDataReader, TDto> Map { get; } = map;
-    public Func<TInput, object?[]> Values { get; } = values;
-
-    public string SelectList { get; } = "uuid, " + string.Join(", ", columns.Select(column => column.Name));
-
-    public string SelectAllSql => $"SELECT {SelectList} FROM {Table} ORDER BY {OrderBy}";
-    public string SelectOneSql => $"SELECT {SelectList} FROM {Table} WHERE uuid = @uuid";
-
-    public string InsertSql =>
-        $"INSERT INTO {Table} ({string.Join(", ", Columns.Select(column => column.Name))}) " +
-        $"VALUES ({string.Join(", ", Columns.Select((_, index) => $"@p{index}"))}) " +
-        $"RETURNING {SelectList}";
-
-    public string UpdateSql =>
-        $"UPDATE {Table} SET {string.Join(", ", Columns.Select((column, index) => $"{column.Name} = @p{index}"))}, " +
-        "updated_at = now() WHERE uuid = @uuid";
-
-    public void BindValues(NpgsqlParameterCollection parameters, TInput input)
-    {
-        var inputValues = Values(input);
-
-        for (var index = 0; index < Columns.Length; index++)
-        {
-            parameters.Add(Database.Param($"p{index}", inputValues[index], Columns[index].Type));
-        }
-    }
+    public string Route { get; } = route;
+    public string Tag { get; } = tag;
+    public Func<TInput, TEntity> Create { get; } = create;
+    public Action<TInput, TEntity> Update { get; } = update;
+    public Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>> Order { get; } = order;
 }
 
 public static class MasterEndpoints
 {
-    public static void MapMaster<TDto, TInput>(
+    public static void MapMaster<TEntity, TInput>(
         this IEndpointRouteBuilder app,
-        string route,
-        string tag,
-        MasterTable<TDto, TInput> table,
-        Database database)
-        where TDto : IEntity
+        MasterResource<TEntity, TInput> resource)
+        where TEntity : class, IEntity
         where TInput : class
     {
-        var group = app.MapGroup(route).WithTags(tag);
+        var group = app.MapGroup(resource.Route).WithTags(resource.Tag);
 
-        group.MapGet("", async (CancellationToken cancellationToken) =>
+        group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(table.SelectAllSql, table.Map, cancellationToken: cancellationToken);
+            var items = await resource.Order(db.Set<TEntity>().AsNoTracking()).ToListAsync(cancellationToken);
             return Results.Ok(items);
         });
 
-        group.MapPost("", async (TInput input, CancellationToken cancellationToken) =>
+        group.MapPost("", async (TInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
             var errors = InputValidation.Validate(input);
             if (errors is not null)
@@ -72,30 +44,23 @@ public static class MasterEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            var created = await database.QueryAsync(
-                table.InsertSql,
-                table.Map,
-                parameters => table.BindValues(parameters, input),
-                cancellationToken);
+            var entity = resource.Create(input);
+            db.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = created.Single();
-            return Results.Created($"{route}/{item.Uuid}", item);
+            return Results.Created($"{resource.Route}/{entity.Uuid}", entity);
         });
 
-        group.MapGet("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(
-                table.SelectOneSql,
-                table.Map,
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
-
-            return items.Count == 0 ? ApiResults.NotFound() : Results.Ok(items[0]);
+            var entity = await db.Set<TEntity>().AsNoTracking().SingleOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
+            return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPut("/{uuid:guid}", async (Guid uuid, TInput input, CancellationToken cancellationToken) =>
+        group.MapPut("/{uuid:guid}", async (Guid uuid, TInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            if (!await database.ExistsAsync(table.Table, "uuid", uuid, cancellationToken))
+            var entity = await db.Set<TEntity>().FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
                 return ApiResults.NotFound();
             }
@@ -106,88 +71,62 @@ public static class MasterEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            await database.ExecuteAsync(
-                table.UpdateSql,
-                parameters =>
-                {
-                    table.BindValues(parameters, input);
-                    parameters.AddWithValue("uuid", uuid);
-                },
-                cancellationToken);
+            resource.Update(input, entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var items = await database.QueryAsync(
-                table.SelectOneSql,
-                table.Map,
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
-
-            return items.Count == 0 ? ApiResults.NotFound() : Results.Ok(items[0]);
+            return Results.Ok(entity);
         });
 
-        group.MapDelete("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var affected = await database.ExecuteAsync(
-                $"DELETE FROM {table.Table} WHERE uuid = @uuid",
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
+            var entity = await db.Set<TEntity>().FindAsync([uuid], cancellationToken);
+            if (entity is null)
+            {
+                return ApiResults.NotFound();
+            }
 
-            return affected == 0 ? ApiResults.NotFound() : Results.NoContent();
+            db.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.NoContent();
         });
     }
 
-    public static void MapMasterResources(this IEndpointRouteBuilder app, Database database)
+    public static void MapMasterResources(this IEndpointRouteBuilder app)
     {
-        app.MapMaster(
+        app.MapMaster(new MasterResource<Bidang, BidangInput>(
             "/bidang",
             "Master Data / Bidang",
-            new MasterTable<Bidang, BidangInput>(
-                "bidangs",
-                "bidang",
-                [("bidang", NpgsqlDbType.Varchar)],
-                reader => new Bidang
-                {
-                    Uuid = reader.GetGuid(0),
-                    NamaBidang = reader.GetString(1)
-                },
-                input => [input.Bidang]),
-            database);
+            input => new Bidang { NamaBidang = input.Bidang! },
+            (input, entity) => entity.NamaBidang = input.Bidang!,
+            query => query.OrderBy(entity => entity.NamaBidang)));
 
-        app.MapMaster(
+        app.MapMaster(new MasterResource<JenisPelatihanRingkas, JenisPelatihanInput>(
             "/jenis-pelatihan",
             "Master Data / Jenis Pelatihan",
-            new MasterTable<JenisPelatihan, JenisPelatihanInput>(
-                "jenis_pelatihans",
-                "jenis_pelatihan",
-                [("jenis_pelatihan", NpgsqlDbType.Varchar)],
-                reader => new JenisPelatihan
-                {
-                    Uuid = reader.GetGuid(0),
-                    NamaJenisPelatihan = reader.GetString(1)
-                },
-                input => [input.JenisPelatihan]),
-            database);
+            input => new JenisPelatihanRingkas { JenisPelatihan = input.JenisPelatihan! },
+            (input, entity) => entity.JenisPelatihan = input.JenisPelatihan!,
+            query => query.OrderBy(entity => entity.JenisPelatihan)));
 
-        app.MapMaster(
+        app.MapMaster(new MasterResource<PangkatGolongan, PangkatGolonganInput>(
             "/pangkat-golongan",
             "Master Data / Pangkat Golongan",
-            new MasterTable<PangkatGolongan, PangkatGolonganInput>(
-                "pangkat_golongans",
-                "jenjang, golongan, ruang",
-                [
-                    ("jenjang", NpgsqlDbType.Varchar),
-                    ("pangkat", NpgsqlDbType.Varchar),
-                    ("golongan", NpgsqlDbType.Varchar),
-                    ("ruang", NpgsqlDbType.Varchar)
-                ],
-                reader => new PangkatGolongan
-                {
-                    Uuid = reader.GetGuid(0),
-                    Jenjang = reader.GetString(1),
-                    Pangkat = reader.GetString(2),
-                    Golongan = reader.GetString(3),
-                    Ruang = reader.GetString(4)
-                },
-                input => [input.Jenjang, input.Pangkat, input.Golongan, input.Ruang]),
-            database);
+            input => new PangkatGolongan
+            {
+                Jenjang = input.Jenjang!,
+                Pangkat = input.Pangkat!,
+                Golongan = input.Golongan!,
+                Ruang = input.Ruang!
+            },
+            (input, entity) =>
+            {
+                entity.Jenjang = input.Jenjang!;
+                entity.Pangkat = input.Pangkat!;
+                entity.Golongan = input.Golongan!;
+                entity.Ruang = input.Ruang!;
+            },
+            query => query.OrderBy(entity => entity.Jenjang)
+                .ThenBy(entity => entity.Golongan)
+                .ThenBy(entity => entity.Ruang)));
     }
 }

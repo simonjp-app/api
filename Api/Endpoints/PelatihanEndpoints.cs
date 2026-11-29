@@ -1,166 +1,108 @@
 using Api.Data;
 using Api.Models;
-using Npgsql;
-using NpgsqlTypes;
+using Microsoft.EntityFrameworkCore;
 
 namespace Api.Endpoints;
 
-public sealed class PelatihanTable(string table, string route, string tag)
+public sealed class PelatihanResource<TEntity>(
+    string route,
+    string tag,
+    Func<PelatihanInput, TEntity> create,
+    Action<PelatihanInput, TEntity> update)
+    where TEntity : PelatihanRecord
 {
-    public string Table { get; } = table;
     public string Route { get; } = route;
     public string Tag { get; } = tag;
-
-    public string SelectSql =>
-        $"""
-         SELECT t.uuid, t.pegawai_uuid, p.uuid, p.nip, p.nama,
-                t.materi_pengembangan, t.tanggal_pelaksanaan, t.jumlah_jam, t.filename
-         FROM {Table} t
-         JOIN pegawais p ON p.uuid = t.pegawai_uuid
-         """;
-
-    public string SelectAllSql => $"{SelectSql} ORDER BY t.tanggal_pelaksanaan DESC, t.uuid";
-
-    public string SelectOneSql => $"{SelectSql} WHERE t.uuid = @uuid";
-
-    public string InsertSql =>
-        $"""
-         INSERT INTO {Table} (pegawai_uuid, materi_pengembangan, tanggal_pelaksanaan, jumlah_jam, filename)
-         VALUES (@pegawai_uuid, @materi_pengembangan, @tanggal_pelaksanaan, @jumlah_jam, @filename)
-         RETURNING uuid
-         """;
-
-    public string UpdateSql =>
-        $"""
-         UPDATE {Table}
-         SET pegawai_uuid = @pegawai_uuid,
-             materi_pengembangan = @materi_pengembangan,
-             tanggal_pelaksanaan = @tanggal_pelaksanaan,
-             jumlah_jam = @jumlah_jam,
-             filename = @filename,
-             updated_at = now()
-         WHERE uuid = @uuid
-         """;
-
-    public static PelatihanRecord Map(NpgsqlDataReader reader)
-    {
-        return new PelatihanRecord
-        {
-            Uuid = reader.GetGuid(0),
-            PegawaiUuid = reader.GetGuid(1),
-            Pegawai = new PegawaiRingkas
-            {
-                Uuid = reader.GetGuid(2),
-                Nip = reader.GetString(3),
-                Nama = reader.GetString(4)
-            },
-            MateriPengembangan = reader.GetString(5),
-            TanggalPelaksanaan = reader.GetFieldValue<DateOnly>(6),
-            JumlahJam = reader.GetInt32(7),
-            Filename = reader.IsDBNull(8) ? null : reader.GetString(8)
-        };
-    }
-
-    public static void BindInput(NpgsqlParameterCollection parameters, PelatihanInput input)
-    {
-        parameters.Add(Database.Param("pegawai_uuid", input.PegawaiUuid, NpgsqlDbType.Uuid));
-        parameters.Add(Database.Param("materi_pengembangan", input.MateriPengembangan, NpgsqlDbType.Varchar));
-        parameters.Add(Database.Param("tanggal_pelaksanaan", input.TanggalPelaksanaan, NpgsqlDbType.Date));
-        parameters.Add(Database.Param("jumlah_jam", input.JumlahJam, NpgsqlDbType.Integer));
-        parameters.Add(Database.Param("filename", input.Filename, NpgsqlDbType.Varchar));
-    }
+    public Func<PelatihanInput, TEntity> Create { get; } = create;
+    public Action<PelatihanInput, TEntity> Update { get; } = update;
 }
 
 public static class PelatihanEndpoints
 {
-    public static void MapPelatihan(this IEndpointRouteBuilder app, PelatihanTable table, Database database)
+    public static void MapPelatihan<TEntity>(
+        this IEndpointRouteBuilder app,
+        PelatihanResource<TEntity> resource)
+        where TEntity : PelatihanRecord
     {
-        var group = app.MapGroup(table.Route).WithTags(table.Tag);
+        var group = app.MapGroup(resource.Route).WithTags(resource.Tag);
 
-        group.MapGet("", async (CancellationToken cancellationToken) =>
+        group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await database.QueryAsync(table.SelectAllSql, PelatihanTable.Map, cancellationToken: cancellationToken);
+            var items = await Query<TEntity>(db)
+                .OrderByDescending(item => item.TanggalPelaksanaan)
+                .ThenBy(item => item.Uuid)
+                .ToListAsync(cancellationToken);
+
             return Results.Ok(items);
         });
 
-        group.MapPost("", async (PelatihanInput input, CancellationToken cancellationToken) =>
+        group.MapPost("", async (PelatihanInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            var uuid = await database.ScalarAsync<Guid>(
-                table.InsertSql,
-                parameters => PelatihanTable.BindInput(parameters, input),
-                cancellationToken);
+            var entity = resource.Create(input);
+            db.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(table, uuid, database, cancellationToken);
-            return Results.Created($"{table.Route}/{uuid}", item);
+            var created = await Query<TEntity>(db).SingleAsync(item => item.Uuid == entity.Uuid, cancellationToken);
+            return Results.Created($"{resource.Route}/{entity.Uuid}", created);
         });
 
-        group.MapGet("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var item = await GetAsync(table, uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var entity = await Query<TEntity>(db).SingleOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
+            return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
-        group.MapPut("/{uuid:guid}", async (Guid uuid, PelatihanInput input, CancellationToken cancellationToken) =>
+        group.MapPut("/{uuid:guid}", async (Guid uuid, PelatihanInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            if (!await database.ExistsAsync(table.Table, "uuid", uuid, cancellationToken))
+            var entity = await db.Set<TEntity>().FindAsync([uuid], cancellationToken);
+            if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, database, cancellationToken);
+            var errors = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            await database.ExecuteAsync(
-                table.UpdateSql,
-                parameters =>
-                {
-                    PelatihanTable.BindInput(parameters, input);
-                    parameters.AddWithValue("uuid", uuid);
-                },
-                cancellationToken);
+            resource.Update(input, entity);
+            await db.SaveChangesAsync(cancellationToken);
 
-            var item = await GetAsync(table, uuid, database, cancellationToken);
-            return item is null ? ApiResults.NotFound() : Results.Ok(item);
+            var updated = await Query<TEntity>(db).SingleAsync(item => item.Uuid == uuid, cancellationToken);
+            return Results.Ok(updated);
         });
 
-        group.MapDelete("/{uuid:guid}", async (Guid uuid, CancellationToken cancellationToken) =>
+        group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var affected = await database.ExecuteAsync(
-                $"DELETE FROM {table.Table} WHERE uuid = @uuid",
-                parameters => parameters.AddWithValue("uuid", uuid),
-                cancellationToken);
+            var entity = await db.Set<TEntity>().FindAsync([uuid], cancellationToken);
+            if (entity is null)
+            {
+                return ApiResults.NotFound();
+            }
 
-            return affected == 0 ? ApiResults.NotFound() : Results.NoContent();
+            db.Remove(entity);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.NoContent();
         });
     }
 
-    private static async Task<PelatihanRecord?> GetAsync(
-        PelatihanTable table,
-        Guid uuid,
-        Database database,
-        CancellationToken cancellationToken)
+    private static IQueryable<TEntity> Query<TEntity>(AppDbContext db)
+        where TEntity : PelatihanRecord
     {
-        var items = await database.QueryAsync(
-            table.SelectOneSql,
-            PelatihanTable.Map,
-            parameters => parameters.AddWithValue("uuid", uuid),
-            cancellationToken);
-
-        return items.Count == 0 ? null : items[0];
+        return db.Set<TEntity>().AsNoTracking().Include(item => item.Pegawai);
     }
 
     private static async Task<Dictionary<string, string[]>?> ValidateAsync(
         PelatihanInput input,
-        Database database,
+        AppDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = InputValidation.Validate(input);
@@ -169,7 +111,7 @@ public static class PelatihanEndpoints
             return errors;
         }
 
-        if (!await database.ExistsAsync("pegawais", "uuid", input.PegawaiUuid!.Value, cancellationToken))
+        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
         {
             return new Dictionary<string, string[]>
             {
@@ -180,14 +122,65 @@ public static class PelatihanEndpoints
         return null;
     }
 
-    public static void MapPelatihanResources(this IEndpointRouteBuilder app, Database database)
+    public static void MapPelatihanResources(this IEndpointRouteBuilder app)
     {
-        app.MapPelatihan(new PelatihanTable("belajar_mandiris", "/belajar-mandiri", "Belajar Mandiri"), database);
-        app.MapPelatihan(new PelatihanTable("coachings", "/coaching", "Coaching"), database);
-        app.MapPelatihan(new PelatihanTable("lcs", "/lc", "LC"), database);
-        app.MapPelatihan(new PelatihanTable("mentorings", "/mentoring", "Mentoring"), database);
-        app.MapPelatihan(new PelatihanTable("seminars", "/seminar", "Seminar"), database);
-        app.MapPelatihan(new PelatihanTable("webinars", "/webinar", "Webinar"), database);
-        app.MapPelatihan(new PelatihanTable("workshops", "/workshop", "Workshop"), database);
+        app.MapPelatihan(new PelatihanResource<BelajarMandiri>(
+            "/belajar-mandiri",
+            "Belajar Mandiri",
+            CreatePelatihan<BelajarMandiri>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Coaching>(
+            "/coaching",
+            "Coaching",
+            CreatePelatihan<Coaching>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Lc>(
+            "/lc",
+            "LC",
+            CreatePelatihan<Lc>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Mentoring>(
+            "/mentoring",
+            "Mentoring",
+            CreatePelatihan<Mentoring>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Seminar>(
+            "/seminar",
+            "Seminar",
+            CreatePelatihan<Seminar>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Webinar>(
+            "/webinar",
+            "Webinar",
+            CreatePelatihan<Webinar>,
+            UpdatePelatihan));
+
+        app.MapPelatihan(new PelatihanResource<Workshop>(
+            "/workshop",
+            "Workshop",
+            CreatePelatihan<Workshop>,
+            UpdatePelatihan));
+    }
+
+    private static TEntity CreatePelatihan<TEntity>(PelatihanInput input)
+        where TEntity : PelatihanRecord, new()
+    {
+        var entity = new TEntity();
+        UpdatePelatihan(input, entity);
+        return entity;
+    }
+
+    private static void UpdatePelatihan(PelatihanInput input, PelatihanRecord entity)
+    {
+        entity.PegawaiUuid = input.PegawaiUuid!.Value;
+        entity.MateriPengembangan = input.MateriPengembangan!;
+        entity.TanggalPelaksanaan = input.TanggalPelaksanaan!.Value;
+        entity.JumlahJam = input.JumlahJam!.Value;
+        entity.Filename = input.Filename;
     }
 }
