@@ -13,3 +13,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Exposed so the integration tests can boot the app with WebApplicationFactory<Program>.
+public partial class Program { }
