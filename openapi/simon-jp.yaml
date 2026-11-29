@@ -1,0 +1,2077 @@
+openapi: 3.0.3
+info:
+  title: SIMON JP API
+  version: 1.0.0
+  description: 'API CRUD untuk aplikasi monitoring jam pelatihan pegawai (SIMON JP).
+
+
+    Cakupan saat ini hanya operasi CRUD dasar untuk data master, pelatihan, pelatihan, diklat, PPM, dan materi PPM. CRUD pegawai,
+    filter, pagination, autentikasi, dan endpoint rekap jam pelatihan belum termasuk.
+
+
+    Semua identifier memakai UUID. Kolom audit (`created_at`, `updated_at`) tidak diekspos ke API. Tanggal memakai format
+    ISO `YYYY-MM-DD`.'
+security: []
+servers:
+- url: http://localhost:5005
+  description: Lokal (sesuai launchSettings.json)
+tags:
+- name: Master Data / Bidang
+  description: Bidang/unit kerja.
+- name: Master Data / Jenis Pelatihan
+  description: Master jenis pelatihan (dipakai oleh diklat).
+- name: Master Data / Pangkat Golongan
+  description: Master pangkat dan golongan pegawai.
+- name: Belajar Mandiri
+  description: Belajar mandiri pegawai.
+- name: Coaching
+  description: Coaching pegawai.
+- name: LC
+  description: LC pegawai.
+- name: Mentoring
+  description: Mentoring pegawai.
+- name: Seminar
+  description: Seminar pegawai.
+- name: Webinar
+  description: Webinar pegawai.
+- name: Workshop
+  description: Workshop pegawai.
+- name: Diklat
+  description: Pendidikan dan pelatihan.
+- name: PPM
+  description: Record PPM pegawai.
+- name: Materi PPM
+  description: Materi yang disampaikan pada PPM.
+x-tagGroups:
+- name: Master Data
+  tags:
+  - Master Data / Bidang
+  - Master Data / Jenis Pelatihan
+  - Master Data / Pangkat Golongan
+- name: Diklat
+  tags:
+  - Diklat
+paths:
+  /bidang:
+    get:
+      tags:
+      - Master Data / Bidang
+      summary: List semua Bidang
+      operationId: listBidang
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bidang'
+    post:
+      tags:
+      - Master Data / Bidang
+      summary: Buat Bidang baru
+      operationId: createBidang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BidangInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bidang'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /bidang/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Master Data / Bidang
+      summary: Ambil Bidang berdasarkan UUID
+      operationId: getBidang
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bidang'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Master Data / Bidang
+      summary: Ubah Bidang
+      operationId: updateBidang
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BidangInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bidang'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Master Data / Bidang
+      summary: Hapus Bidang
+      operationId: deleteBidang
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /jenis-pelatihan:
+    get:
+      tags:
+      - Master Data / Jenis Pelatihan
+      summary: List semua Jenis Pelatihan
+      operationId: listJenisPelatihan
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JenisPelatihan'
+    post:
+      tags:
+      - Master Data / Jenis Pelatihan
+      summary: Buat Jenis Pelatihan baru
+      operationId: createJenisPelatihan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JenisPelatihanInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JenisPelatihan'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /jenis-pelatihan/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Master Data / Jenis Pelatihan
+      summary: Ambil Jenis Pelatihan berdasarkan UUID
+      operationId: getJenisPelatihan
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JenisPelatihan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Master Data / Jenis Pelatihan
+      summary: Ubah Jenis Pelatihan
+      operationId: updateJenisPelatihan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JenisPelatihanInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JenisPelatihan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Master Data / Jenis Pelatihan
+      summary: Hapus Jenis Pelatihan
+      operationId: deleteJenisPelatihan
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pangkat-golongan:
+    get:
+      tags:
+      - Master Data / Pangkat Golongan
+      summary: List semua Pangkat Golongan
+      operationId: listPangkatGolongan
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PangkatGolongan'
+    post:
+      tags:
+      - Master Data / Pangkat Golongan
+      summary: Buat Pangkat Golongan baru
+      operationId: createPangkatGolongan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PangkatGolonganInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PangkatGolongan'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /pangkat-golongan/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Master Data / Pangkat Golongan
+      summary: Ambil Pangkat Golongan berdasarkan UUID
+      operationId: getPangkatGolongan
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PangkatGolongan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Master Data / Pangkat Golongan
+      summary: Ubah Pangkat Golongan
+      operationId: updatePangkatGolongan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PangkatGolonganInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PangkatGolongan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Master Data / Pangkat Golongan
+      summary: Hapus Pangkat Golongan
+      operationId: deletePangkatGolongan
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /belajar-mandiri:
+    get:
+      tags:
+      - Belajar Mandiri
+      summary: List semua Belajar Mandiri
+      operationId: listBelajarMandiri
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BelajarMandiri'
+    post:
+      tags:
+      - Belajar Mandiri
+      summary: Buat Belajar Mandiri baru
+      operationId: createBelajarMandiri
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BelajarMandiriInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BelajarMandiri'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /belajar-mandiri/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Belajar Mandiri
+      summary: Ambil Belajar Mandiri berdasarkan UUID
+      operationId: getBelajarMandiri
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BelajarMandiri'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Belajar Mandiri
+      summary: Ubah Belajar Mandiri
+      operationId: updateBelajarMandiri
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BelajarMandiriInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BelajarMandiri'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Belajar Mandiri
+      summary: Hapus Belajar Mandiri
+      operationId: deleteBelajarMandiri
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /coaching:
+    get:
+      tags:
+      - Coaching
+      summary: List semua Coaching
+      operationId: listCoaching
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Coaching'
+    post:
+      tags:
+      - Coaching
+      summary: Buat Coaching baru
+      operationId: createCoaching
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoachingInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coaching'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /coaching/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Coaching
+      summary: Ambil Coaching berdasarkan UUID
+      operationId: getCoaching
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coaching'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Coaching
+      summary: Ubah Coaching
+      operationId: updateCoaching
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CoachingInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coaching'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Coaching
+      summary: Hapus Coaching
+      operationId: deleteCoaching
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /lc:
+    get:
+      tags:
+      - LC
+      summary: List semua LC
+      operationId: listLc
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lc'
+    post:
+      tags:
+      - LC
+      summary: Buat LC baru
+      operationId: createLc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LcInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lc'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /lc/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - LC
+      summary: Ambil LC berdasarkan UUID
+      operationId: getLc
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lc'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - LC
+      summary: Ubah LC
+      operationId: updateLc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LcInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lc'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - LC
+      summary: Hapus LC
+      operationId: deleteLc
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /mentoring:
+    get:
+      tags:
+      - Mentoring
+      summary: List semua Mentoring
+      operationId: listMentoring
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Mentoring'
+    post:
+      tags:
+      - Mentoring
+      summary: Buat Mentoring baru
+      operationId: createMentoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentoringInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mentoring'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /mentoring/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Mentoring
+      summary: Ambil Mentoring berdasarkan UUID
+      operationId: getMentoring
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mentoring'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Mentoring
+      summary: Ubah Mentoring
+      operationId: updateMentoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentoringInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mentoring'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Mentoring
+      summary: Hapus Mentoring
+      operationId: deleteMentoring
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /seminar:
+    get:
+      tags:
+      - Seminar
+      summary: List semua Seminar
+      operationId: listSeminar
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seminar'
+    post:
+      tags:
+      - Seminar
+      summary: Buat Seminar baru
+      operationId: createSeminar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeminarInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seminar'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /seminar/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Seminar
+      summary: Ambil Seminar berdasarkan UUID
+      operationId: getSeminar
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seminar'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Seminar
+      summary: Ubah Seminar
+      operationId: updateSeminar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeminarInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seminar'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Seminar
+      summary: Hapus Seminar
+      operationId: deleteSeminar
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /webinar:
+    get:
+      tags:
+      - Webinar
+      summary: List semua Webinar
+      operationId: listWebinar
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Webinar'
+    post:
+      tags:
+      - Webinar
+      summary: Buat Webinar baru
+      operationId: createWebinar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebinarInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webinar'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /webinar/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Webinar
+      summary: Ambil Webinar berdasarkan UUID
+      operationId: getWebinar
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webinar'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Webinar
+      summary: Ubah Webinar
+      operationId: updateWebinar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebinarInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webinar'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Webinar
+      summary: Hapus Webinar
+      operationId: deleteWebinar
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /workshop:
+    get:
+      tags:
+      - Workshop
+      summary: List semua Workshop
+      operationId: listWorkshop
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workshop'
+    post:
+      tags:
+      - Workshop
+      summary: Buat Workshop baru
+      operationId: createWorkshop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkshopInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workshop'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /workshop/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Workshop
+      summary: Ambil Workshop berdasarkan UUID
+      operationId: getWorkshop
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workshop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Workshop
+      summary: Ubah Workshop
+      operationId: updateWorkshop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkshopInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workshop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Workshop
+      summary: Hapus Workshop
+      operationId: deleteWorkshop
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /diklat:
+    get:
+      tags:
+      - Diklat
+      summary: List semua Diklat
+      operationId: listDiklat
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Diklat'
+    post:
+      tags:
+      - Diklat
+      summary: Buat Diklat baru
+      operationId: createDiklat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiklatInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diklat'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /diklat/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Diklat
+      summary: Ambil Diklat berdasarkan UUID
+      operationId: getDiklat
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diklat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Diklat
+      summary: Ubah Diklat
+      operationId: updateDiklat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiklatInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diklat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Diklat
+      summary: Hapus Diklat
+      operationId: deleteDiklat
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /ppm:
+    get:
+      tags:
+      - PPM
+      summary: List semua PPM
+      operationId: listPpm
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ppm'
+    post:
+      tags:
+      - PPM
+      summary: Buat PPM baru
+      operationId: createPpm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PpmInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ppm'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /ppm/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - PPM
+      summary: Ambil PPM berdasarkan UUID
+      operationId: getPpm
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ppm'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - PPM
+      summary: Ubah PPM
+      operationId: updatePpm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PpmInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ppm'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - PPM
+      summary: Hapus PPM
+      operationId: deletePpm
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /materi-ppm:
+    get:
+      tags:
+      - Materi PPM
+      summary: List semua Materi PPM
+      operationId: listMateriPpm
+      responses:
+        '200':
+          description: Daftar data.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MateriPpm'
+    post:
+      tags:
+      - Materi PPM
+      summary: Buat Materi PPM baru
+      operationId: createMateriPpm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MateriPpmInput'
+      responses:
+        '201':
+          description: Data berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MateriPpm'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /materi-ppm/{uuid}:
+    parameters:
+    - $ref: '#/components/parameters/Uuid'
+    get:
+      tags:
+      - Materi PPM
+      summary: Ambil Materi PPM berdasarkan UUID
+      operationId: getMateriPpm
+      responses:
+        '200':
+          description: Detail data.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MateriPpm'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Materi PPM
+      summary: Ubah Materi PPM
+      operationId: updateMateriPpm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MateriPpmInput'
+      responses:
+        '200':
+          description: Data berhasil diubah.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MateriPpm'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags:
+      - Materi PPM
+      summary: Hapus Materi PPM
+      operationId: deleteMateriPpm
+      responses:
+        '204':
+          description: Data berhasil dihapus.
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    Uuid:
+      name: uuid
+      in: path
+      required: true
+      description: UUID record.
+      schema:
+        type: string
+        format: uuid
+      example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+  responses:
+    NotFound:
+      description: Data tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Data tidak ditemukan.
+    ValidationError:
+      description: Validasi gagal.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            message: Data yang diberikan tidak valid.
+            errors:
+              nip:
+              - NIP sudah digunakan.
+  schemas:
+    PegawaiRingkas:
+      type: object
+      description: Data pegawai ringkas yang ditempel pada record.
+      readOnly: true
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+        nip:
+          type: string
+          example: '199001012020011001'
+        nama:
+          type: string
+          example: Budi Santoso
+    JenisPelatihanRingkas:
+      type: object
+      description: Jenis pelatihan ringkas yang ditempel pada record diklat.
+      readOnly: true
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          example: 7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f
+        jenis_pelatihan:
+          type: string
+          example: Diklat Teknis
+    Bidang:
+      type: object
+      description: Bidang/unit kerja.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        bidang:
+          type: string
+          maxLength: 255
+          example: Sekretariat
+      required:
+      - bidang
+    BidangInput:
+      type: object
+      description: Payload untuk membuat atau mengubah bidang.
+      properties:
+        bidang:
+          type: string
+          maxLength: 255
+          example: Sekretariat
+      required:
+      - bidang
+    JenisPelatihan:
+      type: object
+      description: Master jenis pelatihan.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        jenis_pelatihan:
+          type: string
+          maxLength: 255
+          example: Diklat Teknis
+      required:
+      - jenis_pelatihan
+    JenisPelatihanInput:
+      type: object
+      description: Payload untuk membuat atau mengubah jenis pelatihan.
+      properties:
+        jenis_pelatihan:
+          type: string
+          maxLength: 255
+          example: Diklat Teknis
+      required:
+      - jenis_pelatihan
+    PangkatGolongan:
+      type: object
+      description: Master pangkat dan golongan pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        jenjang:
+          type: string
+          maxLength: 255
+          example: Ahli Muda
+        pangkat:
+          type: string
+          maxLength: 255
+          example: Penata Muda
+        golongan:
+          type: string
+          maxLength: 255
+          example: III
+        ruang:
+          type: string
+          maxLength: 255
+          example: a
+      required:
+      - jenjang
+      - pangkat
+      - golongan
+      - ruang
+    PangkatGolonganInput:
+      type: object
+      description: Payload untuk membuat atau mengubah pangkat golongan.
+      properties:
+        jenjang:
+          type: string
+          maxLength: 255
+          example: Ahli Muda
+        pangkat:
+          type: string
+          maxLength: 255
+          example: Penata Muda
+        golongan:
+          type: string
+          maxLength: 255
+          example: III
+        ruang:
+          type: string
+          maxLength: 255
+          example: a
+      required:
+      - jenjang
+      - pangkat
+      - golongan
+      - ruang
+    Diklat:
+      type: object
+      description: Record diklat (pendidikan dan pelatihan) pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        jenis_pelatihan_uuid:
+          type: string
+          format: uuid
+          example: 7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f
+          description: UUID jenis pelatihan.
+        jenis_pelatihan:
+          $ref: '#/components/schemas/JenisPelatihanRingkas'
+        nomor_surat:
+          type: string
+          maxLength: 255
+          example: 800/123/2026
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        dari_tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-18'
+        sampai_tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam_pelatihan:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 24
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-diklat.pdf
+      required:
+      - pegawai_uuid
+      - jenis_pelatihan_uuid
+      - nomor_surat
+      - materi_pengembangan
+      - dari_tanggal_pelaksanaan
+      - sampai_tanggal_pelaksanaan
+      - jumlah_jam_pelatihan
+    DiklatInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record diklat. `sampai_tanggal_pelaksanaan` tidak boleh lebih awal
+        dari `dari_tanggal_pelaksanaan`.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        jenis_pelatihan_uuid:
+          type: string
+          format: uuid
+          example: 7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f
+          description: UUID jenis pelatihan.
+        nomor_surat:
+          type: string
+          maxLength: 255
+          example: 800/123/2026
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        dari_tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-18'
+        sampai_tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam_pelatihan:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 24
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-diklat.pdf
+      required:
+      - pegawai_uuid
+      - jenis_pelatihan_uuid
+      - nomor_surat
+      - materi_pengembangan
+      - dari_tanggal_pelaksanaan
+      - sampai_tanggal_pelaksanaan
+      - jumlah_jam_pelatihan
+    Ppm:
+      type: object
+      description: Record PPM (pengembangan profesi berkelanjutan) pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        nomor_surat:
+          type: string
+          maxLength: 255
+          example: 800/456/2026
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam_pelatihan:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+      required:
+      - pegawai_uuid
+      - nomor_surat
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam_pelatihan
+    PpmInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record PPM.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        nomor_surat:
+          type: string
+          maxLength: 255
+          example: 800/456/2026
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam_pelatihan:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+      required:
+      - pegawai_uuid
+      - nomor_surat
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam_pelatihan
+    MateriPpm:
+      type: object
+      description: Materi yang disampaikan pada PPM.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        nomor_surat:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: 800/456/2026
+        nama_pemateri:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: Dr. Siti Aminah
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        link_materi:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: https://example.com/materi.pdf
+        link_dokumentasi:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: https://example.com/dokumentasi
+      required:
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+    MateriPpmInput:
+      type: object
+      description: Payload untuk membuat atau mengubah materi PPM.
+      properties:
+        nomor_surat:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: 800/456/2026
+        nama_pemateri:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: Dr. Siti Aminah
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        link_materi:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: https://example.com/materi.pdf
+        link_dokumentasi:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: https://example.com/dokumentasi
+      required:
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+    Error:
+      type: object
+      description: Format error umum.
+      properties:
+        message:
+          type: string
+          example: Data tidak ditemukan.
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            nip:
+            - NIP sudah digunakan.
+      required:
+      - message
+    BelajarMandiri:
+      type: object
+      description: Record Belajar Mandiri milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    BelajarMandiriInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Belajar Mandiri.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Coaching:
+      type: object
+      description: Record Coaching milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    CoachingInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Coaching.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Lc:
+      type: object
+      description: Record LC milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    LcInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record LC.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Mentoring:
+      type: object
+      description: Record Mentoring milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    MentoringInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Mentoring.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Seminar:
+      type: object
+      description: Record Seminar milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    SeminarInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Seminar.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Webinar:
+      type: object
+      description: Record Webinar milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    WebinarInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Webinar.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    Workshop:
+      type: object
+      description: Record Workshop milik seorang pegawai.
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        pegawai:
+          $ref: '#/components/schemas/PegawaiRingkas'
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
+    WorkshopInput:
+      type: object
+      description: Payload untuk membuat atau mengubah record Workshop.
+      properties:
+        pegawai_uuid:
+          type: string
+          format: uuid
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          description: UUID pegawai pemilik record.
+        materi_pengembangan:
+          type: string
+          maxLength: 255
+          example: Manajemen Risiko
+        tanggal_pelaksanaan:
+          type: string
+          format: date
+          example: '2026-11-20'
+        jumlah_jam:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 8
+        filename:
+          type: string
+          maxLength: 255
+          nullable: true
+          example: sertifikat-budi.pdf
+      required:
+      - pegawai_uuid
+      - materi_pengembangan
+      - tanggal_pelaksanaan
+      - jumlah_jam
