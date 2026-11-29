@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.2.1
 info:
   title: SIMON JP API
   version: 1.0.0
@@ -1353,9 +1353,10 @@ components:
           minimum: 1
           example: 24
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-diklat.pdf
       required:
       - pegawai_uuid
@@ -1402,9 +1403,10 @@ components:
           minimum: 1
           example: 24
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-diklat.pdf
       required:
       - pegawai_uuid
@@ -1495,14 +1497,16 @@ components:
           readOnly: true
           example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
         nomor_surat:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: 800/456/2026
         nama_pemateri:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: Dr. Siti Aminah
         materi_pengembangan:
           type: string
@@ -1513,14 +1517,16 @@ components:
           format: date
           example: '2026-11-20'
         link_materi:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: https://example.com/materi.pdf
         link_dokumentasi:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: https://example.com/dokumentasi
       required:
       - materi_pengembangan
@@ -1530,14 +1536,16 @@ components:
       description: Payload untuk membuat atau mengubah materi PPM.
       properties:
         nomor_surat:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: 800/456/2026
         nama_pemateri:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: Dr. Siti Aminah
         materi_pengembangan:
           type: string
@@ -1548,14 +1556,16 @@ components:
           format: date
           example: '2026-11-20'
         link_materi:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: https://example.com/materi.pdf
         link_dokumentasi:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: https://example.com/dokumentasi
       required:
       - materi_pengembangan
@@ -1608,9 +1618,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1640,9 +1651,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1679,9 +1691,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1711,9 +1724,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1750,9 +1764,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1782,9 +1797,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1821,9 +1837,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1853,9 +1870,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1892,9 +1910,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1924,9 +1943,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1963,9 +1983,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -1995,9 +2016,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -2034,9 +2056,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid
@@ -2066,9 +2089,10 @@ components:
           minimum: 1
           example: 8
         filename:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 255
-          nullable: true
           example: sertifikat-budi.pdf
       required:
       - pegawai_uuid

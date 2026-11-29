@@ -16,8 +16,11 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 
 ### Format & konvensi
 
-- Gunakan **OpenAPI 3.0.3** dalam satu file `openapi/simon-jp.yaml`.
+- Gunakan **OpenAPI 3.2.1** (versi terbaru) dalam satu file `openapi/simon-jp.yaml`.
+  Swagger UI 5.32+ sudah mendukung OpenAPI 3.2.
 - Spec harus **valid** dan bisa langsung dibuka di Swagger (mis. editor.swagger.io).
+- Field nullable ditulis dengan `type: [string, "null"]`, bukan `nullable: true`
+  (keyword itu sudah tidak ada sejak OpenAPI 3.1).
 - **Tanpa API versioning** karena internal: server `http://localhost:5005`, jangan
   pakai `/api/v1` atau prefix versi lain.
 - **Path singular**, bukan plural: `/bidang`, `/jenis-pelatihan`, `/diklat`, dst.
