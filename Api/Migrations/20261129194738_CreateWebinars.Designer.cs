@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Api.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261129193818_InitialCreate")]
-partial class _20261129193818_InitialCreate
+[Migration("20261129194738_CreateWebinars")]
+partial class _20261129194738_CreateWebinars
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -160,74 +160,6 @@ partial class _20261129193818_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("Api.Models.Diklat", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
-
-                b.Property<DateOnly>("DariTanggalPelaksanaan")
-                    .HasColumnType("date")
-                    .HasColumnName("dari_tanggal_pelaksanaan");
-
-                b.Property<string>("Filename")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("filename");
-
-                b.Property<long>("JenisPelatihanId")
-                    .HasColumnType("bigint")
-                    .HasColumnName("jenis_pelatihan_id");
-
-                b.Property<int>("JumlahJamPelatihan")
-                    .HasColumnType("integer")
-                    .HasColumnName("jumlah_jam_pelatihan");
-
-                b.Property<string>("MateriPengembangan")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("materi_pengembangan");
-
-                b.Property<string>("NomorSurat")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("nomor_surat");
-
-                b.Property<long>("PegawaiId")
-                    .HasColumnType("bigint")
-                    .HasColumnName("pegawai_id");
-
-                b.Property<DateOnly>("SampaiTanggalPelaksanaan")
-                    .HasColumnType("date")
-                    .HasColumnName("sampai_tanggal_pelaksanaan");
-
-                b.Property<Guid>("Uuid")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
-
-                b.HasKey("Id");
-
-                b.HasIndex("JenisPelatihanId");
-
-                b.HasIndex("PegawaiId");
-
-                var index = b.HasIndex("Uuid");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
-
-                b.ToTable("diklats", t =>
-                    {
-                        t.HasCheckConstraint("diklats_tanggal_check", "sampai_tanggal_pelaksanaan >= dari_tanggal_pelaksanaan");
-                    });
-            });
-
         modelBuilder.Entity("Api.Models.JenisPelatihan", b =>
             {
                 var id = b.Property<long>("Id")
@@ -309,60 +241,6 @@ partial class _20261129193818_InitialCreate
                     {
                         t.HasCheckConstraint("lcs_jumlah_jam_check", "jumlah_jam >= 1");
                     });
-            });
-
-        modelBuilder.Entity("Api.Models.MateriPpm", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
-
-                b.Property<string>("LinkDokumentasi")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("link_dokumentasi");
-
-                b.Property<string>("LinkMateri")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("link_materi");
-
-                b.Property<string>("MateriPengembangan")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("materi_pengembangan");
-
-                b.Property<string>("NamaPemateri")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("nama_pemateri");
-
-                b.Property<string>("NomorSurat")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("nomor_surat");
-
-                b.Property<DateOnly>("TanggalPelaksanaan")
-                    .HasColumnType("date")
-                    .HasColumnName("tanggal_pelaksanaan");
-
-                b.Property<Guid>("Uuid")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
-
-                b.HasKey("Id");
-
-                var index = b.HasIndex("Uuid");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
-
-                b.ToTable("materi_ppms");
             });
 
         modelBuilder.Entity("Api.Models.Mentoring", b =>
@@ -504,59 +382,6 @@ partial class _20261129193818_InitialCreate
                 b.ToTable("pegawais");
             });
 
-        modelBuilder.Entity("Api.Models.Ppm", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
-
-                b.Property<int>("JumlahJamPelatihan")
-                    .HasColumnType("integer")
-                    .HasColumnName("jumlah_jam_pelatihan");
-
-                b.Property<string>("MateriPengembangan")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("materi_pengembangan");
-
-                b.Property<string>("NomorSurat")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("nomor_surat");
-
-                b.Property<long>("PegawaiId")
-                    .HasColumnType("bigint")
-                    .HasColumnName("pegawai_id");
-
-                b.Property<DateOnly>("TanggalPelaksanaan")
-                    .HasColumnType("date")
-                    .HasColumnName("tanggal_pelaksanaan");
-
-                b.Property<Guid>("Uuid")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
-
-                b.HasKey("Id");
-
-                b.HasIndex("PegawaiId");
-
-                var index = b.HasIndex("Uuid");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
-
-                b.ToTable("ppms", t =>
-                    {
-                        t.HasCheckConstraint("ppms_jumlah_jam_pelatihan_check", "jumlah_jam_pelatihan >= 1");
-                    });
-            });
-
         modelBuilder.Entity("Api.Models.Seminar", b =>
             {
                 var id = b.Property<long>("Id")
@@ -661,58 +486,6 @@ partial class _20261129193818_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("Api.Models.Workshop", b =>
-            {
-                var id = b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint")
-                    .HasColumnName("id");
-
-                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
-
-                b.Property<string>("Filename")
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("filename");
-
-                b.Property<int>("JumlahJam")
-                    .HasColumnType("integer")
-                    .HasColumnName("jumlah_jam");
-
-                b.Property<string>("MateriPengembangan")
-                    .IsRequired()
-                    .HasMaxLength(255)
-                    .HasColumnType("character varying(255)")
-                    .HasColumnName("materi_pengembangan");
-
-                b.Property<long>("PegawaiId")
-                    .HasColumnType("bigint")
-                    .HasColumnName("pegawai_id");
-
-                b.Property<DateOnly>("TanggalPelaksanaan")
-                    .HasColumnType("date")
-                    .HasColumnName("tanggal_pelaksanaan");
-
-                b.Property<Guid>("Uuid")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
-
-                b.HasKey("Id");
-
-                b.HasIndex("PegawaiId");
-
-                var index = b.HasIndex("Uuid");
-
-                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
-
-                b.ToTable("workshops", t =>
-                    {
-                        t.HasCheckConstraint("workshops_jumlah_jam_check", "jumlah_jam >= 1");
-                    });
-            });
-
         modelBuilder.Entity("Api.Models.BelajarMandiri", b =>
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
@@ -731,25 +504,6 @@ partial class _20261129193818_InitialCreate
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
-
-                b.Navigation("Pegawai");
-            });
-
-        modelBuilder.Entity("Api.Models.Diklat", b =>
-            {
-                b.HasOne("Api.Models.JenisPelatihan", "JenisPelatihan")
-                    .WithMany()
-                    .HasForeignKey("JenisPelatihanId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
-                    .WithMany()
-                    .HasForeignKey("PegawaiId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("JenisPelatihan");
 
                 b.Navigation("Pegawai");
             });
@@ -776,17 +530,6 @@ partial class _20261129193818_InitialCreate
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Models.Ppm", b =>
-            {
-                b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
-                    .WithMany()
-                    .HasForeignKey("PegawaiId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("Pegawai");
-            });
-
         modelBuilder.Entity("Api.Models.Seminar", b =>
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
@@ -799,17 +542,6 @@ partial class _20261129193818_InitialCreate
             });
 
         modelBuilder.Entity("Api.Models.Webinar", b =>
-            {
-                b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
-                    .WithMany()
-                    .HasForeignKey("PegawaiId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.Navigation("Pegawai");
-            });
-
-        modelBuilder.Entity("Api.Models.Workshop", b =>
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()

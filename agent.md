@@ -14,7 +14,7 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
   PK internal `id bigint generated always as identity`, kolom `uuid` dengan
   hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
   `uuid` dan `*_uuid`; `id`/`*_id` tidak diekspos. Skema dikelola lewat EF Core
-  migrations di `Api/Migrations`.
+  migrations di `Api/Migrations`, dengan satu migration per tabel.
 - Terapkan migration dengan:
 
   ```bash
