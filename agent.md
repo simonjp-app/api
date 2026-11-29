@@ -10,8 +10,10 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - Spesifikasi API: `openapi/simon-jp.yaml` (OpenAPI 3.0.3, satu file).
 - Repo berisi ASP.NET Core (`net11.0`) dengan endpoint CRUD sesuai spec,
   memakai EF Core + Npgsql.
-- Database asli memakai PK `bigint`. Kontrak API memakai UUID, jadi backend
-  memakai skema Postgres baru dengan PK/FK UUID. Skema dikelola lewat EF Core
+- Database asli memakai PK `bigint`. Backend memakai skema Postgres baru dengan
+  PK internal `id bigint generated always as identity`, kolom `uuid` dengan
+  hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
+  `uuid` dan `*_uuid`; `id`/`*_id` tidak diekspos. Skema dikelola lewat EF Core
   migrations di `Api/Migrations`.
 - Terapkan migration dengan:
 

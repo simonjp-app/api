@@ -49,14 +49,15 @@ public static class MateriPpmEndpoints
         {
             var entity = await db.MateriPpms
                 .AsNoTracking()
-                .SingleOrDefaultAsync(materiPpm => materiPpm.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(materiPpm => materiPpm.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, MateriPpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.MateriPpms.FindAsync([uuid], cancellationToken);
+            var entity = await db.MateriPpms
+                .FirstOrDefaultAsync(materiPpm => materiPpm.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -81,7 +82,8 @@ public static class MateriPpmEndpoints
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.MateriPpms.FindAsync([uuid], cancellationToken);
+            var entity = await db.MateriPpms
+                .FirstOrDefaultAsync(materiPpm => materiPpm.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();

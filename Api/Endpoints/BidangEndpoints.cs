@@ -39,14 +39,15 @@ public static class BidangEndpoints
         {
             var entity = await db.Bidangs
                 .AsNoTracking()
-                .SingleOrDefaultAsync(bidang => bidang.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(bidang => bidang.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, BidangInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Bidangs.FindAsync([uuid], cancellationToken);
+            var entity = await db.Bidangs
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -66,7 +67,8 @@ public static class BidangEndpoints
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Bidangs.FindAsync([uuid], cancellationToken);
+            var entity = await db.Bidangs
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();

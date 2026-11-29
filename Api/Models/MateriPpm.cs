@@ -1,9 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Api.Models;
 
 public sealed class MateriPpm
 {
+    [JsonIgnore]
+    public long Id { get; set; }
+
     public Guid Uuid { get; set; }
     public string? NomorSurat { get; set; }
     public string? NamaPemateri { get; set; }

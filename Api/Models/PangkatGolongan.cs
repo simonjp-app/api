@@ -1,9 +1,13 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Api.Models;
 
 public sealed class PangkatGolongan
 {
+    [JsonIgnore]
+    public long Id { get; set; }
+
     public Guid Uuid { get; set; }
     public string Jenjang { get; set; } = string.Empty;
     public string Pangkat { get; set; } = string.Empty;

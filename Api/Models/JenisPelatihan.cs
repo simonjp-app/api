@@ -6,6 +6,9 @@ namespace Api.Models;
 
 public sealed class JenisPelatihan
 {
+    [JsonIgnore]
+    public long Id { get; set; }
+
     public Guid Uuid { get; set; }
 
     [Column("jenis_pelatihan")]

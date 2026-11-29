@@ -25,7 +25,7 @@ public static class DiklatEndpoints
 
         group.MapPost("", async (DiklatInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai, jenisPelatihan) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
@@ -33,8 +33,8 @@ public static class DiklatEndpoints
 
             var entity = new Diklat
             {
-                PegawaiUuid = input.PegawaiUuid!.Value,
-                JenisPelatihanUuid = input.JenisPelatihanUuid!.Value,
+                PegawaiId = pegawai!.Id,
+                JenisPelatihanId = jenisPelatihan!.Id,
                 NomorSurat = input.NomorSurat!,
                 MateriPengembangan = input.MateriPengembangan!,
                 DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value,
@@ -50,7 +50,7 @@ public static class DiklatEndpoints
                 .AsNoTracking()
                 .Include(diklat => diklat.Pegawai)
                 .Include(diklat => diklat.JenisPelatihan)
-                .SingleAsync(diklat => diklat.Uuid == entity.Uuid, cancellationToken);
+                .FirstAsync(diklat => diklat.Uuid == entity.Uuid, cancellationToken);
 
             return Results.Created($"/diklat/{entity.Uuid}", created);
         });
@@ -61,27 +61,29 @@ public static class DiklatEndpoints
                 .AsNoTracking()
                 .Include(diklat => diklat.Pegawai)
                 .Include(diklat => diklat.JenisPelatihan)
-                .SingleOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, DiklatInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Diklats.FindAsync([uuid], cancellationToken);
+            var entity = await db.Diklats
+                .FirstOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai, jenisPelatihan) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            entity.PegawaiUuid = input.PegawaiUuid!.Value;
-            entity.JenisPelatihanUuid = input.JenisPelatihanUuid!.Value;
+            entity.PegawaiId = pegawai!.Id;
+            entity.JenisPelatihanId = jenisPelatihan!.Id;
             entity.NomorSurat = input.NomorSurat!;
             entity.MateriPengembangan = input.MateriPengembangan!;
             entity.DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value;
@@ -94,14 +96,16 @@ public static class DiklatEndpoints
                 .AsNoTracking()
                 .Include(diklat => diklat.Pegawai)
                 .Include(diklat => diklat.JenisPelatihan)
-                .SingleAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+                .FirstAsync(diklat => diklat.Uuid == uuid, cancellationToken);
 
             return Results.Ok(updated);
         });
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Diklats.FindAsync([uuid], cancellationToken);
+            var entity = await db.Diklats
+                .FirstOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -114,7 +118,7 @@ public static class DiklatEndpoints
         });
     }
 
-    private static async Task<Dictionary<string, string[]>?> ValidateAsync(
+    private static async Task<(Dictionary<string, string[]>? Errors, PegawaiRingkas? Pegawai, JenisPelatihan? JenisPelatihan)> ValidateAsync(
         DiklatInput input,
         AppDbContext db,
         CancellationToken cancellationToken)
@@ -122,7 +126,7 @@ public static class DiklatEndpoints
         var errors = InputValidation.Validate(input);
         if (errors is not null)
         {
-            return errors;
+            return (errors, null, null);
         }
 
         var validationErrors = new Dictionary<string, string[]>();
@@ -133,18 +137,26 @@ public static class DiklatEndpoints
                 ["Tidak boleh lebih awal dari dari_tanggal_pelaksanaan."];
         }
 
-        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
+        var pegawai = await db.Pegawais.FirstOrDefaultAsync(
+            p => p.Uuid == input.PegawaiUuid!.Value,
+            cancellationToken);
+
+        if (pegawai is null)
         {
             validationErrors["pegawai_uuid"] = ["Pegawai tidak ditemukan."];
         }
 
-        if (!await db.JenisPelatihans.AnyAsync(
-                jenisPelatihan => jenisPelatihan.Uuid == input.JenisPelatihanUuid!.Value,
-                cancellationToken))
+        var jenisPelatihan = await db.JenisPelatihans.FirstOrDefaultAsync(
+            j => j.Uuid == input.JenisPelatihanUuid!.Value,
+            cancellationToken);
+
+        if (jenisPelatihan is null)
         {
             validationErrors["jenis_pelatihan_uuid"] = ["Jenis pelatihan tidak ditemukan."];
         }
 
-        return validationErrors.Count == 0 ? null : validationErrors;
+        return validationErrors.Count == 0
+            ? (null, pegawai, jenisPelatihan)
+            : (validationErrors, null, null);
     }
 }

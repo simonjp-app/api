@@ -48,14 +48,15 @@ public static class PangkatGolonganEndpoints
         {
             var entity = await db.PangkatGolongans
                 .AsNoTracking()
-                .SingleOrDefaultAsync(pangkatGolongan => pangkatGolongan.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(pangkatGolongan => pangkatGolongan.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, PangkatGolonganInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.PangkatGolongans.FindAsync([uuid], cancellationToken);
+            var entity = await db.PangkatGolongans
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -78,7 +79,8 @@ public static class PangkatGolonganEndpoints
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.PangkatGolongans.FindAsync([uuid], cancellationToken);
+            var entity = await db.PangkatGolongans
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();

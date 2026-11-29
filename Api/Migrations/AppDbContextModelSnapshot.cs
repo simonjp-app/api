@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129192728_InitialCreate";
+    public override string LastMigrationId => "20261129193818_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -29,11 +29,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.BelajarMandiri", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -50,17 +51,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("belajar_mandiris", t =>
                     {
@@ -70,11 +81,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Bidang", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("NamaBidang")
                     .IsRequired()
@@ -83,18 +95,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("bidang")
                     .HasJsonPropertyName("bidang");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("bidangs");
             });
 
         modelBuilder.Entity("Api.Models.Coaching", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -111,17 +134,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("coachings", t =>
                     {
@@ -131,11 +164,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Diklat", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<DateOnly>("DariTanggalPelaksanaan")
                     .HasColumnType("date")
@@ -146,9 +180,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("filename");
 
-                b.Property<Guid>("JenisPelatihanUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("jenis_pelatihan_uuid");
+                b.Property<long>("JenisPelatihanId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("jenis_pelatihan_id");
 
                 b.Property<int>("JumlahJamPelatihan")
                     .HasColumnType("integer")
@@ -166,19 +200,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("nomor_surat");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("SampaiTanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("sampai_tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("JenisPelatihanUuid");
+                b.HasKey("Id");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasIndex("JenisPelatihanId");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("diklats", t =>
                     {
@@ -188,11 +232,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.JenisPelatihan", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("NamaJenisPelatihan")
                     .IsRequired()
@@ -201,18 +246,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("jenis_pelatihan")
                     .HasJsonPropertyName("jenis_pelatihan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("jenis_pelatihans");
             });
 
         modelBuilder.Entity("Api.Models.Lc", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -229,17 +285,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("lcs", t =>
                     {
@@ -249,11 +315,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.MateriPpm", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("LinkDokumentasi")
                     .HasMaxLength(255)
@@ -285,18 +352,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("materi_ppms");
             });
 
         modelBuilder.Entity("Api.Models.Mentoring", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -313,17 +391,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("mentorings", t =>
                     {
@@ -333,11 +421,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.PangkatGolongan", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Golongan")
                     .IsRequired()
@@ -363,18 +452,29 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("ruang");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("pangkat_golongans");
             });
 
         modelBuilder.Entity("Api.Models.PegawaiRingkas", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Nama")
                     .IsRequired()
@@ -388,21 +488,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("nip");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
+
+                b.HasKey("Id");
 
                 b.HasIndex("Nip")
                     .IsUnique();
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("pegawais");
             });
 
         modelBuilder.Entity("Api.Models.Ppm", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<int>("JumlahJamPelatihan")
                     .HasColumnType("integer")
@@ -420,17 +531,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("nomor_surat");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("ppms", t =>
                     {
@@ -440,11 +561,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Seminar", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -461,17 +583,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("seminars", t =>
                     {
@@ -481,11 +613,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Webinar", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -502,17 +635,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("webinars", t =>
                     {
@@ -522,11 +665,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Workshop", b =>
             {
-                b.Property<Guid>("Uuid")
+                var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("uuid")
-                    .HasDefaultValueSql("gen_random_uuid()");
+                    .HasColumnType("bigint")
+                    .HasColumnName("id");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(id);
 
                 b.Property<string>("Filename")
                     .HasMaxLength(255)
@@ -543,17 +687,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(255)")
                     .HasColumnName("materi_pengembangan");
 
-                b.Property<Guid>("PegawaiUuid")
-                    .HasColumnType("uuid")
-                    .HasColumnName("pegawai_uuid");
+                b.Property<long>("PegawaiId")
+                    .HasColumnType("bigint")
+                    .HasColumnName("pegawai_id");
 
                 b.Property<DateOnly>("TanggalPelaksanaan")
                     .HasColumnType("date")
                     .HasColumnName("tanggal_pelaksanaan");
 
-                b.HasKey("Uuid");
+                b.Property<Guid>("Uuid")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("uuid")
+                    .HasDefaultValueSql("gen_random_uuid()");
 
-                b.HasIndex("PegawaiUuid");
+                b.HasKey("Id");
+
+                b.HasIndex("PegawaiId");
+
+                var index = b.HasIndex("Uuid");
+
+                NpgsqlIndexBuilderExtensions.HasMethod(index, "hash");
 
                 b.ToTable("workshops", t =>
                     {
@@ -565,7 +719,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -576,7 +730,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -587,13 +741,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.JenisPelatihan", "JenisPelatihan")
                     .WithMany()
-                    .HasForeignKey("JenisPelatihanUuid")
+                    .HasForeignKey("JenisPelatihanId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -606,7 +760,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -617,7 +771,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -628,7 +782,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -639,7 +793,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -650,7 +804,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -661,7 +815,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Api.Models.PegawaiRingkas", "Pegawai")
                     .WithMany()
-                    .HasForeignKey("PegawaiUuid")
+                    .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 

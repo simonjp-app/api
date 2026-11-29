@@ -39,14 +39,15 @@ public static class JenisPelatihanEndpoints
         {
             var entity = await db.JenisPelatihans
                 .AsNoTracking()
-                .SingleOrDefaultAsync(jenisPelatihan => jenisPelatihan.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(j => j.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, JenisPelatihanInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.JenisPelatihans.FindAsync([uuid], cancellationToken);
+            var entity = await db.JenisPelatihans
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -66,7 +67,8 @@ public static class JenisPelatihanEndpoints
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.JenisPelatihans.FindAsync([uuid], cancellationToken);
+            var entity = await db.JenisPelatihans
+                .FirstOrDefaultAsync(item => item.Uuid == uuid, cancellationToken);
             if (entity is null)
             {
                 return ApiResults.NotFound();

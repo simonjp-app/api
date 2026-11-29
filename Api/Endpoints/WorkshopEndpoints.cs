@@ -24,7 +24,7 @@ public static class WorkshopEndpoints
 
         group.MapPost("", async (WorkshopInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
@@ -32,7 +32,7 @@ public static class WorkshopEndpoints
 
             var entity = new Workshop
             {
-                PegawaiUuid = input.PegawaiUuid!.Value,
+                PegawaiId = pegawai!.Id,
                 MateriPengembangan = input.MateriPengembangan!,
                 TanggalPelaksanaan = input.TanggalPelaksanaan!.Value,
                 JumlahJam = input.JumlahJam!.Value,
@@ -45,9 +45,9 @@ public static class WorkshopEndpoints
             var created = await db.Workshops
                 .AsNoTracking()
                 .Include(pelatihan => pelatihan.Pegawai)
-                .SingleAsync(pelatihan => pelatihan.Uuid == entity.Uuid, cancellationToken);
+                .FirstAsync(pelatihan => pelatihan.Uuid == entity.Uuid, cancellationToken);
 
-            return Results.Created("/workshop/{entity.Uuid}", created);
+            return Results.Created($"/workshop/{entity.Uuid}", created);
         });
 
         group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
@@ -55,26 +55,28 @@ public static class WorkshopEndpoints
             var entity = await db.Workshops
                 .AsNoTracking()
                 .Include(pelatihan => pelatihan.Pegawai)
-                .SingleOrDefaultAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, WorkshopInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Workshops.FindAsync([uuid], cancellationToken);
+            var entity = await db.Workshops
+                .FirstOrDefaultAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            entity.PegawaiUuid = input.PegawaiUuid!.Value;
+            entity.PegawaiId = pegawai!.Id;
             entity.MateriPengembangan = input.MateriPengembangan!;
             entity.TanggalPelaksanaan = input.TanggalPelaksanaan!.Value;
             entity.JumlahJam = input.JumlahJam!.Value;
@@ -84,14 +86,16 @@ public static class WorkshopEndpoints
             var updated = await db.Workshops
                 .AsNoTracking()
                 .Include(pelatihan => pelatihan.Pegawai)
-                .SingleAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
+                .FirstAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
 
             return Results.Ok(updated);
         });
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Workshops.FindAsync([uuid], cancellationToken);
+            var entity = await db.Workshops
+                .FirstOrDefaultAsync(pelatihan => pelatihan.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -104,7 +108,7 @@ public static class WorkshopEndpoints
         });
     }
 
-    private static async Task<Dictionary<string, string[]>?> ValidateAsync(
+    private static async Task<(Dictionary<string, string[]>? Errors, PegawaiRingkas? Pegawai)> ValidateAsync(
         WorkshopInput input,
         AppDbContext db,
         CancellationToken cancellationToken)
@@ -112,17 +116,21 @@ public static class WorkshopEndpoints
         var errors = InputValidation.Validate(input);
         if (errors is not null)
         {
-            return errors;
+            return (errors, null);
         }
 
-        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
+        var pegawai = await db.Pegawais.FirstOrDefaultAsync(
+            p => p.Uuid == input.PegawaiUuid!.Value,
+            cancellationToken);
+
+        if (pegawai is null)
         {
-            return new Dictionary<string, string[]>
+            return (new Dictionary<string, string[]>
             {
                 ["pegawai_uuid"] = ["Pegawai tidak ditemukan."]
-            };
+            }, null);
         }
 
-        return null;
+        return (null, pegawai);
     }
 }

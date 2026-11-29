@@ -29,8 +29,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<PegawaiRingkas>(entity =>
         {
             entity.ToTable("pegawais");
-            entity.HasKey(pegawai => pegawai.Uuid);
+            entity.HasKey(pegawai => pegawai.Id);
+            entity.Property(pegawai => pegawai.Id).UseIdentityAlwaysColumn();
             entity.Property(pegawai => pegawai.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pegawai => pegawai.Uuid).HasMethod("hash");
             entity.Property(pegawai => pegawai.Nip).HasMaxLength(255).IsRequired();
             entity.Property(pegawai => pegawai.Nama).HasMaxLength(255).IsRequired();
             entity.HasIndex(pegawai => pegawai.Nip).IsUnique();
@@ -40,8 +42,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Bidang>(entity =>
         {
             entity.ToTable("bidangs");
-            entity.HasKey(bidang => bidang.Uuid);
+            entity.HasKey(bidang => bidang.Id);
+            entity.Property(bidang => bidang.Id).UseIdentityAlwaysColumn();
             entity.Property(bidang => bidang.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(bidang => bidang.Uuid).HasMethod("hash");
             entity.Property(bidang => bidang.NamaBidang).HasMaxLength(255).IsRequired();
             MapColumns(entity);
         });
@@ -49,8 +53,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<JenisPelatihan>(entity =>
         {
             entity.ToTable("jenis_pelatihans");
-            entity.HasKey(jenisPelatihan => jenisPelatihan.Uuid);
+            entity.HasKey(jenisPelatihan => jenisPelatihan.Id);
+            entity.Property(jenisPelatihan => jenisPelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(jenisPelatihan => jenisPelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(jenisPelatihan => jenisPelatihan.Uuid).HasMethod("hash");
             entity.Property(jenisPelatihan => jenisPelatihan.NamaJenisPelatihan).HasMaxLength(255).IsRequired();
             MapColumns(entity);
         });
@@ -58,8 +64,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<PangkatGolongan>(entity =>
         {
             entity.ToTable("pangkat_golongans");
-            entity.HasKey(pangkatGolongan => pangkatGolongan.Uuid);
+            entity.HasKey(pangkatGolongan => pangkatGolongan.Id);
+            entity.Property(pangkatGolongan => pangkatGolongan.Id).UseIdentityAlwaysColumn();
             entity.Property(pangkatGolongan => pangkatGolongan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pangkatGolongan => pangkatGolongan.Uuid).HasMethod("hash");
             entity.Property(pangkatGolongan => pangkatGolongan.Jenjang).HasMaxLength(255).IsRequired();
             entity.Property(pangkatGolongan => pangkatGolongan.Pangkat).HasMaxLength(255).IsRequired();
             entity.Property(pangkatGolongan => pangkatGolongan.Golongan).HasMaxLength(255).IsRequired();
@@ -71,13 +79,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("belajar_mandiris", table =>
                 table.HasCheckConstraint("belajar_mandiris_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -86,13 +96,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("coachings", table =>
                 table.HasCheckConstraint("coachings_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -101,13 +113,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("lcs", table =>
                 table.HasCheckConstraint("lcs_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -116,13 +130,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("mentorings", table =>
                 table.HasCheckConstraint("mentorings_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -131,13 +147,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("seminars", table =>
                 table.HasCheckConstraint("seminars_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -146,13 +164,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("webinars", table =>
                 table.HasCheckConstraint("webinars_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -161,13 +181,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("workshops", table =>
                 table.HasCheckConstraint("workshops_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.HasKey(pelatihan => pelatihan.Id);
+            entity.Property(pelatihan => pelatihan.Id).UseIdentityAlwaysColumn();
             entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(pelatihan => pelatihan.Uuid).HasMethod("hash");
             entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
             entity.HasOne(pelatihan => pelatihan.Pegawai)
                 .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .HasForeignKey(pelatihan => pelatihan.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -176,18 +198,20 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("diklats", table =>
                 table.HasCheckConstraint("diklats_tanggal_check", "sampai_tanggal_pelaksanaan >= dari_tanggal_pelaksanaan"));
-            entity.HasKey(diklat => diklat.Uuid);
+            entity.HasKey(diklat => diklat.Id);
+            entity.Property(diklat => diklat.Id).UseIdentityAlwaysColumn();
             entity.Property(diklat => diklat.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(diklat => diklat.Uuid).HasMethod("hash");
             entity.Property(diklat => diklat.NomorSurat).HasMaxLength(255).IsRequired();
             entity.Property(diklat => diklat.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(diklat => diklat.Filename).HasMaxLength(255);
             entity.HasOne(diklat => diklat.Pegawai)
                 .WithMany()
-                .HasForeignKey(diklat => diklat.PegawaiUuid)
+                .HasForeignKey(diklat => diklat.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(diklat => diklat.JenisPelatihan)
                 .WithMany()
-                .HasForeignKey(diklat => diklat.JenisPelatihanUuid)
+                .HasForeignKey(diklat => diklat.JenisPelatihanId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -196,13 +220,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.ToTable("ppms", table =>
                 table.HasCheckConstraint("ppms_jumlah_jam_pelatihan_check", "jumlah_jam_pelatihan >= 1"));
-            entity.HasKey(ppm => ppm.Uuid);
+            entity.HasKey(ppm => ppm.Id);
+            entity.Property(ppm => ppm.Id).UseIdentityAlwaysColumn();
             entity.Property(ppm => ppm.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(ppm => ppm.Uuid).HasMethod("hash");
             entity.Property(ppm => ppm.NomorSurat).HasMaxLength(255).IsRequired();
             entity.Property(ppm => ppm.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.HasOne(ppm => ppm.Pegawai)
                 .WithMany()
-                .HasForeignKey(ppm => ppm.PegawaiUuid)
+                .HasForeignKey(ppm => ppm.PegawaiId)
                 .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
@@ -210,8 +236,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<MateriPpm>(entity =>
         {
             entity.ToTable("materi_ppms");
-            entity.HasKey(materiPpm => materiPpm.Uuid);
+            entity.HasKey(materiPpm => materiPpm.Id);
+            entity.Property(materiPpm => materiPpm.Id).UseIdentityAlwaysColumn();
             entity.Property(materiPpm => materiPpm.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.HasIndex(materiPpm => materiPpm.Uuid).HasMethod("hash");
             entity.Property(materiPpm => materiPpm.NomorSurat).HasMaxLength(255);
             entity.Property(materiPpm => materiPpm.NamaPemateri).HasMaxLength(255);
             entity.Property(materiPpm => materiPpm.MateriPengembangan).HasMaxLength(255).IsRequired();

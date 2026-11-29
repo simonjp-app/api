@@ -24,7 +24,7 @@ public static class PpmEndpoints
 
         group.MapPost("", async (PpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
@@ -32,7 +32,7 @@ public static class PpmEndpoints
 
             var entity = new Ppm
             {
-                PegawaiUuid = input.PegawaiUuid!.Value,
+                PegawaiId = pegawai!.Id,
                 NomorSurat = input.NomorSurat!,
                 MateriPengembangan = input.MateriPengembangan!,
                 TanggalPelaksanaan = input.TanggalPelaksanaan!.Value,
@@ -45,7 +45,7 @@ public static class PpmEndpoints
             var created = await db.Ppms
                 .AsNoTracking()
                 .Include(ppm => ppm.Pegawai)
-                .SingleAsync(ppm => ppm.Uuid == entity.Uuid, cancellationToken);
+                .FirstAsync(ppm => ppm.Uuid == entity.Uuid, cancellationToken);
 
             return Results.Created($"/ppm/{entity.Uuid}", created);
         });
@@ -55,26 +55,28 @@ public static class PpmEndpoints
             var entity = await db.Ppms
                 .AsNoTracking()
                 .Include(ppm => ppm.Pegawai)
-                .SingleOrDefaultAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+                .FirstOrDefaultAsync(ppm => ppm.Uuid == uuid, cancellationToken);
 
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
         group.MapPut("/{uuid:guid}", async (Guid uuid, PpmInput input, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Ppms.FindAsync([uuid], cancellationToken);
+            var entity = await db.Ppms
+                .FirstOrDefaultAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
             }
 
-            var errors = await ValidateAsync(input, db, cancellationToken);
+            var (errors, pegawai) = await ValidateAsync(input, db, cancellationToken);
             if (errors is not null)
             {
                 return ApiResults.Validation(errors);
             }
 
-            entity.PegawaiUuid = input.PegawaiUuid!.Value;
+            entity.PegawaiId = pegawai!.Id;
             entity.NomorSurat = input.NomorSurat!;
             entity.MateriPengembangan = input.MateriPengembangan!;
             entity.TanggalPelaksanaan = input.TanggalPelaksanaan!.Value;
@@ -84,14 +86,16 @@ public static class PpmEndpoints
             var updated = await db.Ppms
                 .AsNoTracking()
                 .Include(ppm => ppm.Pegawai)
-                .SingleAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+                .FirstAsync(ppm => ppm.Uuid == uuid, cancellationToken);
 
             return Results.Ok(updated);
         });
 
         group.MapDelete("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await db.Ppms.FindAsync([uuid], cancellationToken);
+            var entity = await db.Ppms
+                .FirstOrDefaultAsync(ppm => ppm.Uuid == uuid, cancellationToken);
+
             if (entity is null)
             {
                 return ApiResults.NotFound();
@@ -104,7 +108,7 @@ public static class PpmEndpoints
         });
     }
 
-    private static async Task<Dictionary<string, string[]>?> ValidateAsync(
+    private static async Task<(Dictionary<string, string[]>? Errors, PegawaiRingkas? Pegawai)> ValidateAsync(
         PpmInput input,
         AppDbContext db,
         CancellationToken cancellationToken)
@@ -112,17 +116,21 @@ public static class PpmEndpoints
         var errors = InputValidation.Validate(input);
         if (errors is not null)
         {
-            return errors;
+            return (errors, null);
         }
 
-        if (!await db.Pegawais.AnyAsync(pegawai => pegawai.Uuid == input.PegawaiUuid!.Value, cancellationToken))
+        var pegawai = await db.Pegawais.FirstOrDefaultAsync(
+            p => p.Uuid == input.PegawaiUuid!.Value,
+            cancellationToken);
+
+        if (pegawai is null)
         {
-            return new Dictionary<string, string[]>
+            return (new Dictionary<string, string[]>
             {
                 ["pegawai_uuid"] = ["Pegawai tidak ditemukan."]
-            };
+            }, null);
         }
 
-        return null;
+        return (null, pegawai);
     }
 }

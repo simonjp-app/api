@@ -59,19 +59,29 @@ public class InputValidationTests
             PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
         };
 
+        var pegawaiUuid = Guid.NewGuid();
         var json = JsonSerializer.Serialize(new BelajarMandiri
         {
             Uuid = Guid.NewGuid(),
-            PegawaiUuid = Guid.NewGuid(),
+            PegawaiId = 1,
+            Pegawai = new PegawaiRingkas
+            {
+                Id = 1,
+                Uuid = pegawaiUuid,
+                Nip = "199001012020011001",
+                Nama = "Budi Santoso"
+            },
             MateriPengembangan = "Manajemen Risiko",
             TanggalPelaksanaan = new DateOnly(2026, 11, 20),
             JumlahJam = 8
         }, options);
 
-        Assert.Contains("\"pegawai_uuid\"", json);
+        Assert.Contains($"\"pegawai_uuid\":\"{pegawaiUuid}\"", json);
         Assert.Contains("\"materi_pengembangan\"", json);
         Assert.Contains("\"tanggal_pelaksanaan\":\"2026-11-20\"", json);
         Assert.Contains("\"jumlah_jam\":8", json);
+        Assert.DoesNotContain("\"id\"", json);
+        Assert.DoesNotContain("\"pegawai_id\"", json);
         Assert.DoesNotContain("\"created_at\"", json);
     }
 }
