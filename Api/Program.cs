@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Api.Data;
+using Api.Endpoints;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,10 +9,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+});
+
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
 
 builder.Services.AddNpgsqlDataSource(connectionString);
+builder.Services.AddSingleton<DatabaseInitializer>();
+builder.Services.AddSingleton<Database>();
 
 var app = builder.Build();
 
@@ -26,6 +36,14 @@ app.MapGet("/health/db", async (NpgsqlDataSource dataSource, CancellationToken c
 
     return Results.Ok(new { status = "ok", database = version });
 });
+
+var database = app.Services.GetRequiredService<Database>();
+
+app.MapMasterResources(database);
+app.MapPelatihanResources(database);
+app.MapDiklat(database);
+app.MapPpm(database);
+app.MapMateriPpm(database);
 
 app.Run();
 
