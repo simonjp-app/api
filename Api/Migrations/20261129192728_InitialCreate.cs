@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Api.Migrations;
 
 /// <inheritdoc />
-public partial class _20261129192018_InitialCreate : Migration
+public partial class _20261129192728_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

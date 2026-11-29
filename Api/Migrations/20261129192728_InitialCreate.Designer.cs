@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Api.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261129192018_InitialCreate")]
-partial class _20261129192018_InitialCreate
+[Migration("20261129192728_InitialCreate")]
+partial class _20261129192728_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -184,7 +184,7 @@ partial class _20261129192018_InitialCreate
                     });
             });
 
-        modelBuilder.Entity("Api.Models.JenisPelatihanRingkas", b =>
+        modelBuilder.Entity("Api.Models.JenisPelatihan", b =>
             {
                 b.Property<Guid>("Uuid")
                     .ValueGeneratedOnAdd()
@@ -192,11 +192,12 @@ partial class _20261129192018_InitialCreate
                     .HasColumnName("uuid")
                     .HasDefaultValueSql("gen_random_uuid()");
 
-                b.Property<string>("JenisPelatihan")
+                b.Property<string>("NamaJenisPelatihan")
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)")
-                    .HasColumnName("jenis_pelatihan");
+                    .HasColumnName("jenis_pelatihan")
+                    .HasJsonPropertyName("jenis_pelatihan");
 
                 b.HasKey("Uuid");
 
@@ -582,7 +583,7 @@ partial class _20261129192018_InitialCreate
 
         modelBuilder.Entity("Api.Models.Diklat", b =>
             {
-                b.HasOne("Api.Models.JenisPelatihanRingkas", "JenisPelatihan")
+                b.HasOne("Api.Models.JenisPelatihan", "JenisPelatihan")
                     .WithMany()
                     .HasForeignKey("JenisPelatihanUuid")
                     .OnDelete(DeleteBehavior.Restrict)

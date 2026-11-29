@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129192018_InitialCreate";
+    public override string LastMigrationId => "20261129192728_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -186,7 +186,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("Api.Models.JenisPelatihanRingkas", b =>
+        modelBuilder.Entity("Api.Models.JenisPelatihan", b =>
             {
                 b.Property<Guid>("Uuid")
                     .ValueGeneratedOnAdd()
@@ -194,11 +194,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("uuid")
                     .HasDefaultValueSql("gen_random_uuid()");
 
-                b.Property<string>("JenisPelatihan")
+                b.Property<string>("NamaJenisPelatihan")
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)")
-                    .HasColumnName("jenis_pelatihan");
+                    .HasColumnName("jenis_pelatihan")
+                    .HasJsonPropertyName("jenis_pelatihan");
 
                 b.HasKey("Uuid");
 
@@ -584,7 +585,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Api.Models.Diklat", b =>
             {
-                b.HasOne("Api.Models.JenisPelatihanRingkas", "JenisPelatihan")
+                b.HasOne("Api.Models.JenisPelatihan", "JenisPelatihan")
                     .WithMany()
                     .HasForeignKey("JenisPelatihanUuid")
                     .OnDelete(DeleteBehavior.Restrict)

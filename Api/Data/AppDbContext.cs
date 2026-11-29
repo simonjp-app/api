@@ -11,7 +11,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<PegawaiRingkas> Pegawais => Set<PegawaiRingkas>();
     public DbSet<Bidang> Bidangs => Set<Bidang>();
-    public DbSet<JenisPelatihanRingkas> JenisPelatihans => Set<JenisPelatihanRingkas>();
+    public DbSet<JenisPelatihan> JenisPelatihans => Set<JenisPelatihan>();
     public DbSet<PangkatGolongan> PangkatGolongans => Set<PangkatGolongan>();
     public DbSet<BelajarMandiri> BelajarMandiris => Set<BelajarMandiri>();
     public DbSet<Coaching> Coachings => Set<Coaching>();
@@ -46,12 +46,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             MapColumns(entity);
         });
 
-        modelBuilder.Entity<JenisPelatihanRingkas>(entity =>
+        modelBuilder.Entity<JenisPelatihan>(entity =>
         {
             entity.ToTable("jenis_pelatihans");
             entity.HasKey(jenisPelatihan => jenisPelatihan.Uuid);
             entity.Property(jenisPelatihan => jenisPelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
-            entity.Property(jenisPelatihan => jenisPelatihan.JenisPelatihan).HasMaxLength(255).IsRequired();
+            entity.Property(jenisPelatihan => jenisPelatihan.NamaJenisPelatihan).HasMaxLength(255).IsRequired();
             MapColumns(entity);
         });
 
@@ -67,13 +67,110 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             MapColumns(entity);
         });
 
-        ConfigurePelatihan<BelajarMandiri>(modelBuilder, "belajar_mandiris");
-        ConfigurePelatihan<Coaching>(modelBuilder, "coachings");
-        ConfigurePelatihan<Lc>(modelBuilder, "lcs");
-        ConfigurePelatihan<Mentoring>(modelBuilder, "mentorings");
-        ConfigurePelatihan<Seminar>(modelBuilder, "seminars");
-        ConfigurePelatihan<Webinar>(modelBuilder, "webinars");
-        ConfigurePelatihan<Workshop>(modelBuilder, "workshops");
+        modelBuilder.Entity<BelajarMandiri>(entity =>
+        {
+            entity.ToTable("belajar_mandiris", table =>
+                table.HasCheckConstraint("belajar_mandiris_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Coaching>(entity =>
+        {
+            entity.ToTable("coachings", table =>
+                table.HasCheckConstraint("coachings_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Lc>(entity =>
+        {
+            entity.ToTable("lcs", table =>
+                table.HasCheckConstraint("lcs_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Mentoring>(entity =>
+        {
+            entity.ToTable("mentorings", table =>
+                table.HasCheckConstraint("mentorings_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Seminar>(entity =>
+        {
+            entity.ToTable("seminars", table =>
+                table.HasCheckConstraint("seminars_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Webinar>(entity =>
+        {
+            entity.ToTable("webinars", table =>
+                table.HasCheckConstraint("webinars_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
+
+        modelBuilder.Entity<Workshop>(entity =>
+        {
+            entity.ToTable("workshops", table =>
+                table.HasCheckConstraint("workshops_jumlah_jam_check", "jumlah_jam >= 1"));
+            entity.HasKey(pelatihan => pelatihan.Uuid);
+            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
+            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
+            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
+            entity.HasOne(pelatihan => pelatihan.Pegawai)
+                .WithMany()
+                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
+                .OnDelete(DeleteBehavior.Restrict);
+            MapColumns(entity);
+        });
 
         modelBuilder.Entity<Diklat>(entity =>
         {
@@ -120,25 +217,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(materiPpm => materiPpm.MateriPengembangan).HasMaxLength(255).IsRequired();
             entity.Property(materiPpm => materiPpm.LinkMateri).HasMaxLength(255);
             entity.Property(materiPpm => materiPpm.LinkDokumentasi).HasMaxLength(255);
-            MapColumns(entity);
-        });
-    }
-
-    private static void ConfigurePelatihan<TEntity>(ModelBuilder modelBuilder, string tableName)
-        where TEntity : PelatihanRecord
-    {
-        modelBuilder.Entity<TEntity>(entity =>
-        {
-            entity.ToTable(tableName, table =>
-                table.HasCheckConstraint($"{tableName}_jumlah_jam_check", "jumlah_jam >= 1"));
-            entity.HasKey(pelatihan => pelatihan.Uuid);
-            entity.Property(pelatihan => pelatihan.Uuid).HasDefaultValueSql("gen_random_uuid()");
-            entity.Property(pelatihan => pelatihan.MateriPengembangan).HasMaxLength(255).IsRequired();
-            entity.Property(pelatihan => pelatihan.Filename).HasMaxLength(255);
-            entity.HasOne(pelatihan => pelatihan.Pegawai)
-                .WithMany()
-                .HasForeignKey(pelatihan => pelatihan.PegawaiUuid)
-                .OnDelete(DeleteBehavior.Restrict);
             MapColumns(entity);
         });
     }

@@ -26,7 +26,7 @@ public class InputValidationTests
     [Fact]
     public void Validate_RejectsOutOfRangeJam()
     {
-        var errors = InputValidation.Validate(new PelatihanInput
+        var errors = InputValidation.Validate(new BelajarMandiriInput
         {
             PegawaiUuid = Guid.NewGuid(),
             MateriPengembangan = "Manajemen Risiko",

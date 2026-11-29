@@ -36,8 +36,16 @@ app.MapGet("/health/db", async (AppDbContext db, CancellationToken cancellationT
     return Results.Ok(new { status = "ok", database = version });
 });
 
-app.MapMasterResources();
-app.MapPelatihanResources();
+app.MapBidang();
+app.MapJenisPelatihan();
+app.MapPangkatGolongan();
+app.MapBelajarMandiri();
+app.MapCoaching();
+app.MapLc();
+app.MapMentoring();
+app.MapSeminar();
+app.MapWebinar();
+app.MapWorkshop();
 app.MapDiklat();
 app.MapPpm();
 app.MapMateriPpm();

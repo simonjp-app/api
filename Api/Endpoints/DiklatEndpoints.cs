@@ -6,15 +6,16 @@ namespace Api.Endpoints;
 
 public static class DiklatEndpoints
 {
-    private const string Route = "/diklat";
-
     public static void MapDiklat(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup(Route).WithTags("Diklat");
+        var group = app.MapGroup("/diklat").WithTags("Diklat");
 
         group.MapGet("", async (AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var items = await Query(db)
+            var items = await db.Diklats
+                .AsNoTracking()
+                .Include(diklat => diklat.Pegawai)
+                .Include(diklat => diklat.JenisPelatihan)
                 .OrderByDescending(diklat => diklat.DariTanggalPelaksanaan)
                 .ThenBy(diklat => diklat.Uuid)
                 .ToListAsync(cancellationToken);
@@ -30,18 +31,38 @@ public static class DiklatEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            var entity = new Diklat();
-            Apply(input, entity);
-            db.Add(entity);
+            var entity = new Diklat
+            {
+                PegawaiUuid = input.PegawaiUuid!.Value,
+                JenisPelatihanUuid = input.JenisPelatihanUuid!.Value,
+                NomorSurat = input.NomorSurat!,
+                MateriPengembangan = input.MateriPengembangan!,
+                DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value,
+                SampaiTanggalPelaksanaan = input.SampaiTanggalPelaksanaan!.Value,
+                JumlahJamPelatihan = input.JumlahJamPelatihan!.Value,
+                Filename = input.Filename
+            };
+
+            db.Diklats.Add(entity);
             await db.SaveChangesAsync(cancellationToken);
 
-            var created = await Query(db).SingleAsync(diklat => diklat.Uuid == entity.Uuid, cancellationToken);
-            return Results.Created($"{Route}/{entity.Uuid}", created);
+            var created = await db.Diklats
+                .AsNoTracking()
+                .Include(diklat => diklat.Pegawai)
+                .Include(diklat => diklat.JenisPelatihan)
+                .SingleAsync(diklat => diklat.Uuid == entity.Uuid, cancellationToken);
+
+            return Results.Created($"/diklat/{entity.Uuid}", created);
         });
 
         group.MapGet("/{uuid:guid}", async (Guid uuid, AppDbContext db, CancellationToken cancellationToken) =>
         {
-            var entity = await Query(db).SingleOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+            var entity = await db.Diklats
+                .AsNoTracking()
+                .Include(diklat => diklat.Pegawai)
+                .Include(diklat => diklat.JenisPelatihan)
+                .SingleOrDefaultAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+
             return entity is null ? ApiResults.NotFound() : Results.Ok(entity);
         });
 
@@ -59,10 +80,22 @@ public static class DiklatEndpoints
                 return ApiResults.Validation(errors);
             }
 
-            Apply(input, entity);
+            entity.PegawaiUuid = input.PegawaiUuid!.Value;
+            entity.JenisPelatihanUuid = input.JenisPelatihanUuid!.Value;
+            entity.NomorSurat = input.NomorSurat!;
+            entity.MateriPengembangan = input.MateriPengembangan!;
+            entity.DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value;
+            entity.SampaiTanggalPelaksanaan = input.SampaiTanggalPelaksanaan!.Value;
+            entity.JumlahJamPelatihan = input.JumlahJamPelatihan!.Value;
+            entity.Filename = input.Filename;
             await db.SaveChangesAsync(cancellationToken);
 
-            var updated = await Query(db).SingleAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+            var updated = await db.Diklats
+                .AsNoTracking()
+                .Include(diklat => diklat.Pegawai)
+                .Include(diklat => diklat.JenisPelatihan)
+                .SingleAsync(diklat => diklat.Uuid == uuid, cancellationToken);
+
             return Results.Ok(updated);
         });
 
@@ -74,31 +107,11 @@ public static class DiklatEndpoints
                 return ApiResults.NotFound();
             }
 
-            db.Remove(entity);
+            db.Diklats.Remove(entity);
             await db.SaveChangesAsync(cancellationToken);
 
             return Results.NoContent();
         });
-    }
-
-    private static IQueryable<Diklat> Query(AppDbContext db)
-    {
-        return db.Diklats
-            .AsNoTracking()
-            .Include(diklat => diklat.Pegawai)
-            .Include(diklat => diklat.JenisPelatihan);
-    }
-
-    private static void Apply(DiklatInput input, Diklat entity)
-    {
-        entity.PegawaiUuid = input.PegawaiUuid!.Value;
-        entity.JenisPelatihanUuid = input.JenisPelatihanUuid!.Value;
-        entity.NomorSurat = input.NomorSurat!;
-        entity.MateriPengembangan = input.MateriPengembangan!;
-        entity.DariTanggalPelaksanaan = input.DariTanggalPelaksanaan!.Value;
-        entity.SampaiTanggalPelaksanaan = input.SampaiTanggalPelaksanaan!.Value;
-        entity.JumlahJamPelatihan = input.JumlahJamPelatihan!.Value;
-        entity.Filename = input.Filename;
     }
 
     private static async Task<Dictionary<string, string[]>?> ValidateAsync(

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Api.Models;
 
-public class PelatihanRecord : IEntity
+public sealed class Coaching
 {
     public Guid Uuid { get; set; }
     public Guid PegawaiUuid { get; set; }
@@ -13,35 +13,7 @@ public class PelatihanRecord : IEntity
     public string? Filename { get; set; }
 }
 
-public sealed class BelajarMandiri : PelatihanRecord
-{
-}
-
-public sealed class Coaching : PelatihanRecord
-{
-}
-
-public sealed class Lc : PelatihanRecord
-{
-}
-
-public sealed class Mentoring : PelatihanRecord
-{
-}
-
-public sealed class Seminar : PelatihanRecord
-{
-}
-
-public sealed class Webinar : PelatihanRecord
-{
-}
-
-public sealed class Workshop : PelatihanRecord
-{
-}
-
-public sealed class PelatihanInput
+public sealed class CoachingInput
 {
     [Required]
     public Guid? PegawaiUuid { get; set; }

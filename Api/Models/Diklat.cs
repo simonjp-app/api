@@ -2,13 +2,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Api.Models;
 
-public sealed class Diklat : IEntity
+public sealed class Diklat
 {
     public Guid Uuid { get; set; }
     public Guid PegawaiUuid { get; set; }
     public PegawaiRingkas? Pegawai { get; set; }
     public Guid JenisPelatihanUuid { get; set; }
-    public JenisPelatihanRingkas? JenisPelatihan { get; set; }
+    public JenisPelatihan? JenisPelatihan { get; set; }
     public string NomorSurat { get; set; } = string.Empty;
     public string MateriPengembangan { get; set; } = string.Empty;
     public DateOnly DariTanggalPelaksanaan { get; set; }
