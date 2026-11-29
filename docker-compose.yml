@@ -16,5 +16,11 @@ services:
       timeout: 5s
       retries: 5
 
+  adminer:
+    image: ghcr.io/agungdh/adminer:latest
+    restart: always
+    ports:
+      - "127.0.0.1:8083:8080"
+
 volumes:
   postgres-data:
