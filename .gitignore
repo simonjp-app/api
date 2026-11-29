@@ -1,6 +1,8 @@
 bin/
 obj/
 publish/
+/dev/*
+!/dev/.gitkeep
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
