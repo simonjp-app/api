@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Master Data / Jenis Pelatihan
+  summary: List semua Jenis Pelatihan
+  operationId: listJenisPelatihan
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./JenisPelatihan.yaml
+post:
+  tags:
+    - Master Data / Jenis Pelatihan
+  summary: Buat Jenis Pelatihan baru
+  operationId: createJenisPelatihan
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./JenisPelatihanInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./JenisPelatihan.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

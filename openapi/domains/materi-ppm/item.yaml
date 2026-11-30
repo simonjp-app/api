@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../../shared/Uuid.yaml
+get:
+  tags:
+    - Materi PPM
+  summary: Ambil Materi PPM berdasarkan UUID
+  operationId: getMateriPpm
+  responses:
+    '200':
+      description: Detail data.
+      content:
+        application/json:
+          schema:
+            $ref: ./MateriPpm.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+put:
+  tags:
+    - Materi PPM
+  summary: Ubah Materi PPM
+  operationId: updateMateriPpm
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./MateriPpmInput.yaml
+  responses:
+    '200':
+      description: Data berhasil diubah.
+      content:
+        application/json:
+          schema:
+            $ref: ./MateriPpm.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml
+delete:
+  tags:
+    - Materi PPM
+  summary: Hapus Materi PPM
+  operationId: deleteMateriPpm
+  responses:
+    '204':
+      description: Data berhasil dihapus.
+    '404':
+      $ref: ../../shared/NotFound.yaml

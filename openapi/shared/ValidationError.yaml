@@ -1,0 +1,10 @@
+description: Validasi gagal.
+content:
+  application/json:
+    schema:
+      $ref: ./Error.yaml
+    example:
+      message: Data yang diberikan tidak valid.
+      errors:
+        nip:
+          - NIP sudah digunakan.

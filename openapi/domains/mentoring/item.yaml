@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../../shared/Uuid.yaml
+get:
+  tags:
+    - Mentoring
+  summary: Ambil Mentoring berdasarkan UUID
+  operationId: getMentoring
+  responses:
+    '200':
+      description: Detail data.
+      content:
+        application/json:
+          schema:
+            $ref: ./Mentoring.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+put:
+  tags:
+    - Mentoring
+  summary: Ubah Mentoring
+  operationId: updateMentoring
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./MentoringInput.yaml
+  responses:
+    '200':
+      description: Data berhasil diubah.
+      content:
+        application/json:
+          schema:
+            $ref: ./Mentoring.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml
+delete:
+  tags:
+    - Mentoring
+  summary: Hapus Mentoring
+  operationId: deleteMentoring
+  responses:
+    '204':
+      description: Data berhasil dihapus.
+    '404':
+      $ref: ../../shared/NotFound.yaml

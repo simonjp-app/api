@@ -1,0 +1,7 @@
+description: Data tidak ditemukan.
+content:
+  application/json:
+    schema:
+      $ref: ./Error.yaml
+    example:
+      message: Data tidak ditemukan.

@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Mentoring
+  summary: List semua Mentoring
+  operationId: listMentoring
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./Mentoring.yaml
+post:
+  tags:
+    - Mentoring
+  summary: Buat Mentoring baru
+  operationId: createMentoring
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./MentoringInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./Mentoring.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

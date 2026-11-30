@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Seminar
+  summary: List semua Seminar
+  operationId: listSeminar
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./Seminar.yaml
+post:
+  tags:
+    - Seminar
+  summary: Buat Seminar baru
+  operationId: createSeminar
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./SeminarInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./Seminar.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

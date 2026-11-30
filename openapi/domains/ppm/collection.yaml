@@ -1,0 +1,34 @@
+get:
+  tags:
+    - PPM
+  summary: List semua PPM
+  operationId: listPpm
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./Ppm.yaml
+post:
+  tags:
+    - PPM
+  summary: Buat PPM baru
+  operationId: createPpm
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./PpmInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./Ppm.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

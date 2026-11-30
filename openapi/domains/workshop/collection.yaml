@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Workshop
+  summary: List semua Workshop
+  operationId: listWorkshop
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./Workshop.yaml
+post:
+  tags:
+    - Workshop
+  summary: Buat Workshop baru
+  operationId: createWorkshop
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./WorkshopInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./Workshop.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

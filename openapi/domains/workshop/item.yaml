@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../../shared/Uuid.yaml
+get:
+  tags:
+    - Workshop
+  summary: Ambil Workshop berdasarkan UUID
+  operationId: getWorkshop
+  responses:
+    '200':
+      description: Detail data.
+      content:
+        application/json:
+          schema:
+            $ref: ./Workshop.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+put:
+  tags:
+    - Workshop
+  summary: Ubah Workshop
+  operationId: updateWorkshop
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./WorkshopInput.yaml
+  responses:
+    '200':
+      description: Data berhasil diubah.
+      content:
+        application/json:
+          schema:
+            $ref: ./Workshop.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml
+delete:
+  tags:
+    - Workshop
+  summary: Hapus Workshop
+  operationId: deleteWorkshop
+  responses:
+    '204':
+      description: Data berhasil dihapus.
+    '404':
+      $ref: ../../shared/NotFound.yaml

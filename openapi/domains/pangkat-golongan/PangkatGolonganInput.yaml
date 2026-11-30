@@ -1,0 +1,24 @@
+type: object
+description: Payload untuk membuat atau mengubah pangkat golongan.
+properties:
+  jenjang:
+    type: string
+    maxLength: 255
+    example: Ahli Muda
+  pangkat:
+    type: string
+    maxLength: 255
+    example: Penata Muda
+  golongan:
+    type: string
+    maxLength: 255
+    example: III
+  ruang:
+    type: string
+    maxLength: 255
+    example: a
+required:
+  - jenjang
+  - pangkat
+  - golongan
+  - ruang

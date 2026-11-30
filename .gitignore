@@ -8,3 +8,4 @@ riderModule.iml
 /_ReSharper.Caches/
 *.DotSettings.user
 /artifacts/
+/openapi/simon-jp.bundled.yaml

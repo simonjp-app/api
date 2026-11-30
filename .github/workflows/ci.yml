@@ -27,6 +27,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Lint OpenAPI
+        run: npx --yes @redocly/cli@2.84.0 lint openapi/simon-jp.yaml
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:

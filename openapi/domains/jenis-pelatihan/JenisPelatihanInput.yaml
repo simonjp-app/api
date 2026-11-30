@@ -1,0 +1,9 @@
+type: object
+description: Payload untuk membuat atau mengubah jenis pelatihan.
+properties:
+  jenis_pelatihan:
+    type: string
+    maxLength: 255
+    example: Diklat Teknis
+required:
+  - jenis_pelatihan

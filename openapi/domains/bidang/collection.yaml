@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Master Data / Bidang
+  summary: List semua Bidang
+  operationId: listBidang
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./Bidang.yaml
+post:
+  tags:
+    - Master Data / Bidang
+  summary: Buat Bidang baru
+  operationId: createBidang
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./BidangInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./Bidang.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../../shared/Uuid.yaml
+get:
+  tags:
+    - Diklat
+  summary: Ambil Diklat berdasarkan UUID
+  operationId: getDiklat
+  responses:
+    '200':
+      description: Detail data.
+      content:
+        application/json:
+          schema:
+            $ref: ./Diklat.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+put:
+  tags:
+    - Diklat
+  summary: Ubah Diklat
+  operationId: updateDiklat
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./DiklatInput.yaml
+  responses:
+    '200':
+      description: Data berhasil diubah.
+      content:
+        application/json:
+          schema:
+            $ref: ./Diklat.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml
+delete:
+  tags:
+    - Diklat
+  summary: Hapus Diklat
+  operationId: deleteDiklat
+  responses:
+    '204':
+      description: Data berhasil dihapus.
+    '404':
+      $ref: ../../shared/NotFound.yaml

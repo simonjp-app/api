@@ -1,0 +1,29 @@
+type: object
+description: Master pangkat dan golongan pegawai.
+properties:
+  uuid:
+    type: string
+    format: uuid
+    readOnly: true
+    example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+  jenjang:
+    type: string
+    maxLength: 255
+    example: Ahli Muda
+  pangkat:
+    type: string
+    maxLength: 255
+    example: Penata Muda
+  golongan:
+    type: string
+    maxLength: 255
+    example: III
+  ruang:
+    type: string
+    maxLength: 255
+    example: a
+required:
+  - jenjang
+  - pangkat
+  - golongan
+  - ruang

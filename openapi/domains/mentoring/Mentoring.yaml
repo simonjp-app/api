@@ -1,0 +1,39 @@
+type: object
+description: Record Mentoring milik seorang pegawai.
+properties:
+  uuid:
+    type: string
+    format: uuid
+    readOnly: true
+    example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
+  pegawai_uuid:
+    type: string
+    format: uuid
+    example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+    description: UUID pegawai pemilik record.
+  pegawai:
+    $ref: ../../shared/PegawaiRingkas.yaml
+  materi_pengembangan:
+    type: string
+    maxLength: 255
+    example: Manajemen Risiko
+  tanggal_pelaksanaan:
+    type: string
+    format: date
+    example: '2026-11-20'
+  jumlah_jam:
+    type: integer
+    format: int32
+    minimum: 1
+    example: 8
+  filename:
+    type:
+      - string
+      - 'null'
+    maxLength: 255
+    example: sertifikat-budi.pdf
+required:
+  - pegawai_uuid
+  - materi_pengembangan
+  - tanggal_pelaksanaan
+  - jumlah_jam

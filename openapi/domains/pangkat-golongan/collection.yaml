@@ -1,0 +1,34 @@
+get:
+  tags:
+    - Master Data / Pangkat Golongan
+  summary: List semua Pangkat Golongan
+  operationId: listPangkatGolongan
+  responses:
+    '200':
+      description: Daftar data.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: ./PangkatGolongan.yaml
+post:
+  tags:
+    - Master Data / Pangkat Golongan
+  summary: Buat Pangkat Golongan baru
+  operationId: createPangkatGolongan
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./PangkatGolonganInput.yaml
+  responses:
+    '201':
+      description: Data berhasil dibuat.
+      content:
+        application/json:
+          schema:
+            $ref: ./PangkatGolongan.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml

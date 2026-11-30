@@ -1,0 +1,38 @@
+type: object
+description: Payload untuk membuat atau mengubah materi PPM.
+properties:
+  nomor_surat:
+    type:
+      - string
+      - 'null'
+    maxLength: 255
+    example: 800/456/2026
+  nama_pemateri:
+    type:
+      - string
+      - 'null'
+    maxLength: 255
+    example: Dr. Siti Aminah
+  materi_pengembangan:
+    type: string
+    maxLength: 255
+    example: Manajemen Risiko
+  tanggal_pelaksanaan:
+    type: string
+    format: date
+    example: '2026-11-20'
+  link_materi:
+    type:
+      - string
+      - 'null'
+    maxLength: 255
+    example: https://example.com/materi.pdf
+  link_dokumentasi:
+    type:
+      - string
+      - 'null'
+    maxLength: 255
+    example: https://example.com/dokumentasi
+required:
+  - materi_pengembangan
+  - tanggal_pelaksanaan

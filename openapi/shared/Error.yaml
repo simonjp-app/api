@@ -1,0 +1,17 @@
+type: object
+description: Format error umum.
+properties:
+  message:
+    type: string
+    example: Data tidak ditemukan.
+  errors:
+    type: object
+    additionalProperties:
+      type: array
+      items:
+        type: string
+    example:
+      nip:
+        - NIP sudah digunakan.
+required:
+  - message

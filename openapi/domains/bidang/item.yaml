@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../../shared/Uuid.yaml
+get:
+  tags:
+    - Master Data / Bidang
+  summary: Ambil Bidang berdasarkan UUID
+  operationId: getBidang
+  responses:
+    '200':
+      description: Detail data.
+      content:
+        application/json:
+          schema:
+            $ref: ./Bidang.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+put:
+  tags:
+    - Master Data / Bidang
+  summary: Ubah Bidang
+  operationId: updateBidang
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ./BidangInput.yaml
+  responses:
+    '200':
+      description: Data berhasil diubah.
+      content:
+        application/json:
+          schema:
+            $ref: ./Bidang.yaml
+    '404':
+      $ref: ../../shared/NotFound.yaml
+    '422':
+      $ref: ../../shared/ValidationError.yaml
+delete:
+  tags:
+    - Master Data / Bidang
+  summary: Hapus Bidang
+  operationId: deleteBidang
+  responses:
+    '204':
+      description: Data berhasil dihapus.
+    '404':
+      $ref: ../../shared/NotFound.yaml

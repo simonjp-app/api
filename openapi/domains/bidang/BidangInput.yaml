@@ -1,0 +1,9 @@
+type: object
+description: Payload untuk membuat atau mengubah bidang.
+properties:
+  bidang:
+    type: string
+    maxLength: 255
+    example: Sekretariat
+required:
+  - bidang

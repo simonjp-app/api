@@ -7,7 +7,9 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 
 - SIMON JP = aplikasi **internal** untuk monitoring jam pelatihan pegawai.
 - Sumber skema database: `dev/simon-jp.sql` (dump MariaDB, isi `dev/` di-ignore git).
-- Spesifikasi API: `openapi/simon-jp.yaml` (OpenAPI 3.0.3, satu file).
+- Spesifikasi API: root `openapi/simon-jp.yaml` (OpenAPI 3.2.1) dengan fragment
+  per domain di `openapi/domains/<domain>/` dan komponen bersama di
+  `openapi/shared/`.
 - Repo berisi ASP.NET Core (`net11.0`) dengan endpoint CRUD sesuai spec,
   memakai EF Core + Npgsql.
 - Database asli memakai PK `bigint`. Backend memakai skema Postgres baru dengan
@@ -21,13 +23,22 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
   dotnet ef database update --project Api --startup-project Api
   ```
 
+### Struktur kode
+
+- Kode per domain ada di `Api/Domains/<Domain>/` dan berisi entity + Input,
+  endpoint, serta EF configuration domain tersebut.
+- Helper lintas domain ada di `Api/Shared/`; `AppDbContext` ada di `Api/Data/`.
+- Namespace domain memakai `Api.Domains` (flat) supaya tidak bentrok dengan nama
+  entity (mis. namespace `Api.Domains.Bidang` bentrok dengan class `Bidang`).
+
 ## Aturan API
 
 ### Format & konvensi
 
-- Gunakan **OpenAPI 3.2.1** (versi terbaru) dalam satu file `openapi/simon-jp.yaml`.
-  Swagger UI 5.32+ sudah mendukung OpenAPI 3.2.
-- Spec harus **valid** dan bisa langsung dibuka di Swagger (mis. editor.swagger.io).
+- Gunakan **OpenAPI 3.2.1** (versi terbaru) dengan root `openapi/simon-jp.yaml`
+  dan fragment per domain. Swagger UI 5.32+ sudah mendukung OpenAPI 3.2.
+- Spec sumber harus **valid**. Untuk Swagger Editor (mis. editor.swagger.io),
+  bundle dulu karena editor tersebut tidak membaca `$ref` antar-file.
 - Field nullable ditulis dengan `type: [string, "null"]`, bukan `nullable: true`
   (keyword itu sudah tidak ada sejak OpenAPI 3.1).
 - **Tanpa API versioning** karena internal: server `http://localhost:5005`, jangan
@@ -122,4 +133,9 @@ Pola tiap resource: `GET` list, `POST` create, `GET /{uuid}`, `PUT /{uuid}`,
   ```
 
   Target: **0 error**.
+- Untuk membuka spec di Swagger Editor, bundle menjadi satu file:
+
+  ```bash
+  npx @redocly/cli bundle openapi/simon-jp.yaml -o openapi/simon-jp.bundled.yaml
+  ```
 - Jangan mengekspos kolom audit dan jangan memakai `id` numerik di kontrak API.
