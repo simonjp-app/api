@@ -1,7 +1,7 @@
 using Api.Shared;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Api.Domains;
+namespace Api.Domains.PangkatGolongan;
 
 [ApiController]
 [Route("pangkat-golongan")]

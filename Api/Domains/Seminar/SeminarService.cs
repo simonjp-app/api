@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Seminar;
 
 public sealed class SeminarService(SeminarRepository repository, PegawaiRepository pegawaiRepository)
 {

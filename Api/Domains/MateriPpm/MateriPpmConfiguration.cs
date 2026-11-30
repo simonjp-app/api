@@ -2,7 +2,7 @@ using Api.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Api.Domains;
+namespace Api.Domains.MateriPpm;
 
 public sealed class MateriPpmConfiguration : IEntityTypeConfiguration<MateriPpm>
 {

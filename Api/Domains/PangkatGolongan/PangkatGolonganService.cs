@@ -1,6 +1,6 @@
 using Api.Shared;
 
-namespace Api.Domains;
+namespace Api.Domains.PangkatGolongan;
 
 public sealed class PangkatGolonganService(PangkatGolonganRepository repository)
 {

@@ -25,7 +25,7 @@ partial class _20261129194705_CreatePangkatGolongans
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Api.Domains.Bidang", b =>
+        modelBuilder.Entity("Api.Domains.Bidang.Bidang", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -56,7 +56,7 @@ partial class _20261129194705_CreatePangkatGolongans
                 b.ToTable("bidangs");
             });
 
-        modelBuilder.Entity("Api.Domains.JenisPelatihan", b =>
+        modelBuilder.Entity("Api.Domains.JenisPelatihan.JenisPelatihan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -87,7 +87,7 @@ partial class _20261129194705_CreatePangkatGolongans
                 b.ToTable("jenis_pelatihans");
             });
 
-        modelBuilder.Entity("Api.Domains.PangkatGolongan", b =>
+        modelBuilder.Entity("Api.Domains.PangkatGolongan.PangkatGolongan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -135,7 +135,7 @@ partial class _20261129194705_CreatePangkatGolongans
                 b.ToTable("pangkat_golongans");
             });
 
-        modelBuilder.Entity("Api.Domains.PegawaiRingkas", b =>
+        modelBuilder.Entity("Api.Domains.Pegawai.PegawaiRingkas", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Api.Domains;
+namespace Api.Domains.Seminar;
 
 public sealed class SeminarInput
 {

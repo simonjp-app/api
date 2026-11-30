@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Api.Domains;
+namespace Api.Domains.BelajarMandiri;
 
 public sealed class BelajarMandiriInput
 {

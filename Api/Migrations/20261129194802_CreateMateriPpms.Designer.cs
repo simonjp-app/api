@@ -25,7 +25,7 @@ partial class _20261129194802_CreateMateriPpms
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Api.Domains.BelajarMandiri", b =>
+        modelBuilder.Entity("Api.Domains.BelajarMandiri.BelajarMandiri", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -77,7 +77,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Bidang", b =>
+        modelBuilder.Entity("Api.Domains.Bidang.Bidang", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -108,7 +108,7 @@ partial class _20261129194802_CreateMateriPpms
                 b.ToTable("bidangs");
             });
 
-        modelBuilder.Entity("Api.Domains.Coaching", b =>
+        modelBuilder.Entity("Api.Domains.Coaching.Coaching", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -160,7 +160,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Diklat", b =>
+        modelBuilder.Entity("Api.Domains.Diklat.Diklat", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -228,7 +228,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.JenisPelatihan", b =>
+        modelBuilder.Entity("Api.Domains.JenisPelatihan.JenisPelatihan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -259,7 +259,7 @@ partial class _20261129194802_CreateMateriPpms
                 b.ToTable("jenis_pelatihans");
             });
 
-        modelBuilder.Entity("Api.Domains.Lc", b =>
+        modelBuilder.Entity("Api.Domains.Lc.Lc", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -311,7 +311,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.MateriPpm", b =>
+        modelBuilder.Entity("Api.Domains.MateriPpm.MateriPpm", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -365,7 +365,7 @@ partial class _20261129194802_CreateMateriPpms
                 b.ToTable("materi_ppms");
             });
 
-        modelBuilder.Entity("Api.Domains.Mentoring", b =>
+        modelBuilder.Entity("Api.Domains.Mentoring.Mentoring", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -417,7 +417,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.PangkatGolongan", b =>
+        modelBuilder.Entity("Api.Domains.PangkatGolongan.PangkatGolongan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -465,7 +465,7 @@ partial class _20261129194802_CreateMateriPpms
                 b.ToTable("pangkat_golongans");
             });
 
-        modelBuilder.Entity("Api.Domains.PegawaiRingkas", b =>
+        modelBuilder.Entity("Api.Domains.Pegawai.PegawaiRingkas", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -504,7 +504,7 @@ partial class _20261129194802_CreateMateriPpms
                 b.ToTable("pegawais");
             });
 
-        modelBuilder.Entity("Api.Domains.Ppm", b =>
+        modelBuilder.Entity("Api.Domains.Ppm.Ppm", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -557,7 +557,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Seminar", b =>
+        modelBuilder.Entity("Api.Domains.Seminar.Seminar", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -609,7 +609,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Webinar", b =>
+        modelBuilder.Entity("Api.Domains.Webinar.Webinar", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -661,7 +661,7 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Workshop", b =>
+        modelBuilder.Entity("Api.Domains.Workshop.Workshop", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -713,9 +713,9 @@ partial class _20261129194802_CreateMateriPpms
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.BelajarMandiri", b =>
+        modelBuilder.Entity("Api.Domains.BelajarMandiri.BelajarMandiri", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -724,9 +724,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Coaching", b =>
+        modelBuilder.Entity("Api.Domains.Coaching.Coaching", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -735,15 +735,15 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Diklat", b =>
+        modelBuilder.Entity("Api.Domains.Diklat.Diklat", b =>
             {
-                b.HasOne("Api.Domains.JenisPelatihan", "JenisPelatihan")
+                b.HasOne("Api.Domains.JenisPelatihan.JenisPelatihan", "JenisPelatihan")
                     .WithMany()
                     .HasForeignKey("JenisPelatihanId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -754,9 +754,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Lc", b =>
+        modelBuilder.Entity("Api.Domains.Lc.Lc", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -765,9 +765,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Mentoring", b =>
+        modelBuilder.Entity("Api.Domains.Mentoring.Mentoring", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -776,9 +776,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Ppm", b =>
+        modelBuilder.Entity("Api.Domains.Ppm.Ppm", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -787,9 +787,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Seminar", b =>
+        modelBuilder.Entity("Api.Domains.Seminar.Seminar", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -798,9 +798,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Webinar", b =>
+        modelBuilder.Entity("Api.Domains.Webinar.Webinar", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)
@@ -809,9 +809,9 @@ partial class _20261129194802_CreateMateriPpms
                 b.Navigation("Pegawai");
             });
 
-        modelBuilder.Entity("Api.Domains.Workshop", b =>
+        modelBuilder.Entity("Api.Domains.Workshop.Workshop", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)

@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Mentoring;
 
 public sealed class MentoringService(MentoringRepository repository, PegawaiRepository pegawaiRepository)
 {

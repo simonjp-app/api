@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Ppm;
 
 public sealed class PpmService(PpmRepository repository, PegawaiRepository pegawaiRepository)
 {

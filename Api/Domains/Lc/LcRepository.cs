@@ -1,7 +1,7 @@
 using Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Domains;
+namespace Api.Domains.Lc;
 
 public sealed class LcRepository(AppDbContext db)
 {

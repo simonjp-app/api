@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Api.Domains;
+namespace Api.Domains.Lc;
 
 public sealed class LcInput
 {

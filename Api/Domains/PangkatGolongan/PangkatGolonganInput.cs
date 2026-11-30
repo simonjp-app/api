@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Api.Domains;
+namespace Api.Domains.PangkatGolongan;
 
 public sealed class PangkatGolonganInput
 {

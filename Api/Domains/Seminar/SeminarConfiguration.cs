@@ -2,7 +2,7 @@ using Api.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Api.Domains;
+namespace Api.Domains.Seminar;
 
 public sealed class SeminarConfiguration : IEntityTypeConfiguration<Seminar>
 {

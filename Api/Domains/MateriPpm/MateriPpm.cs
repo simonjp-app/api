@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace Api.Domains;
+namespace Api.Domains.MateriPpm;
 
 public sealed class MateriPpm
 {

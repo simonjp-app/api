@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Lc;
 
 public sealed class Lc
 {

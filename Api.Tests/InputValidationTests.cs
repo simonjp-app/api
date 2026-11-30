@@ -1,5 +1,9 @@
 using System.Text.Json;
-using Api.Domains;
+using Api.Domains.BelajarMandiri;
+using Api.Domains.Bidang;
+using Api.Domains.Diklat;
+using Api.Domains.MateriPpm;
+using Api.Domains.Pegawai;
 using Api.Shared;
 
 namespace Api.Tests;

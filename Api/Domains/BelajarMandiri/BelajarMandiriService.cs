@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.BelajarMandiri;
 
 public sealed class BelajarMandiriService(BelajarMandiriRepository repository, PegawaiRepository pegawaiRepository)
 {

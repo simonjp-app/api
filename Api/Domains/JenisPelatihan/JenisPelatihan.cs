@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
-namespace Api.Domains;
+namespace Api.Domains.JenisPelatihan;
 
 public sealed class JenisPelatihan
 {

@@ -1,4 +1,17 @@
-using Api.Domains;
+using Api.Domains.BelajarMandiri;
+using Api.Domains.Bidang;
+using Api.Domains.Coaching;
+using Api.Domains.Diklat;
+using Api.Domains.JenisPelatihan;
+using Api.Domains.Lc;
+using Api.Domains.MateriPpm;
+using Api.Domains.Mentoring;
+using Api.Domains.PangkatGolongan;
+using Api.Domains.Pegawai;
+using Api.Domains.Ppm;
+using Api.Domains.Seminar;
+using Api.Domains.Webinar;
+using Api.Domains.Workshop;
 
 namespace Api.Shared;
 

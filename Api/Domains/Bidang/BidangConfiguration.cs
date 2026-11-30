@@ -2,7 +2,7 @@ using Api.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Api.Domains;
+namespace Api.Domains.Bidang;
 
 public sealed class BidangConfiguration : IEntityTypeConfiguration<Bidang>
 {

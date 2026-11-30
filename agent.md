@@ -35,8 +35,10 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - Alur request: **Controller → Service → Repository → AppDbContext**.
 - Helper lintas domain ada di `Api/Shared/`; `AppDbContext` ada di `Api/Data/`.
 - Registrasi repository/service per domain ada di `Api/Shared/DependencyInjection.cs`.
-- Namespace domain memakai `Api.Domains` (flat) supaya tidak bentrok dengan nama
-  entity (mis. namespace `Api.Domains.Bidang` bentrok dengan class `Bidang`).
+- Namespace mengikuti folder domain: `Api.Domains.<Domain>`.
+- Karena nama entity sama dengan nama namespace, referensi lintas domain memakai
+  alias/fully-qualified type (mis. `JenisPelatihanEntity` di domain Diklat dan
+  tipe entity di `AppDbContext`).
 - Controller memakai snake_case untuk JSON (sesuai kontrak); validasi input
   tetap lewat `InputValidation` agar error `422` konsisten.
 

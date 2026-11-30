@@ -25,7 +25,7 @@ partial class _20261129194710_CreateBelajarMandiris
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Api.Domains.BelajarMandiri", b =>
+        modelBuilder.Entity("Api.Domains.BelajarMandiri.BelajarMandiri", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -77,7 +77,7 @@ partial class _20261129194710_CreateBelajarMandiris
                     });
             });
 
-        modelBuilder.Entity("Api.Domains.Bidang", b =>
+        modelBuilder.Entity("Api.Domains.Bidang.Bidang", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -108,7 +108,7 @@ partial class _20261129194710_CreateBelajarMandiris
                 b.ToTable("bidangs");
             });
 
-        modelBuilder.Entity("Api.Domains.JenisPelatihan", b =>
+        modelBuilder.Entity("Api.Domains.JenisPelatihan.JenisPelatihan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -139,7 +139,7 @@ partial class _20261129194710_CreateBelajarMandiris
                 b.ToTable("jenis_pelatihans");
             });
 
-        modelBuilder.Entity("Api.Domains.PangkatGolongan", b =>
+        modelBuilder.Entity("Api.Domains.PangkatGolongan.PangkatGolongan", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -187,7 +187,7 @@ partial class _20261129194710_CreateBelajarMandiris
                 b.ToTable("pangkat_golongans");
             });
 
-        modelBuilder.Entity("Api.Domains.PegawaiRingkas", b =>
+        modelBuilder.Entity("Api.Domains.Pegawai.PegawaiRingkas", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -226,9 +226,9 @@ partial class _20261129194710_CreateBelajarMandiris
                 b.ToTable("pegawais");
             });
 
-        modelBuilder.Entity("Api.Domains.BelajarMandiri", b =>
+        modelBuilder.Entity("Api.Domains.BelajarMandiri.BelajarMandiri", b =>
             {
-                b.HasOne("Api.Domains.PegawaiRingkas", "Pegawai")
+                b.HasOne("Api.Domains.Pegawai.PegawaiRingkas", "Pegawai")
                     .WithMany()
                     .HasForeignKey("PegawaiId")
                     .OnDelete(DeleteBehavior.Restrict)

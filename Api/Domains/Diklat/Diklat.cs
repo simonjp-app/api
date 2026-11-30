@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
+using Api.Domains.Pegawai;
+using JenisPelatihanEntity = Api.Domains.JenisPelatihan.JenisPelatihan;
 
-namespace Api.Domains;
+namespace Api.Domains.Diklat;
 
 public sealed class Diklat
 {
@@ -25,7 +27,7 @@ public sealed class Diklat
     [NotMapped]
     public Guid JenisPelatihanUuid => JenisPelatihan?.Uuid ?? Guid.Empty;
 
-    public JenisPelatihan? JenisPelatihan { get; set; }
+    public JenisPelatihanEntity? JenisPelatihan { get; set; }
 
     public string NomorSurat { get; set; } = string.Empty;
     public string MateriPengembangan { get; set; } = string.Empty;

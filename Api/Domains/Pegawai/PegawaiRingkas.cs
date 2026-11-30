@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Api.Domains;
+namespace Api.Domains.Pegawai;
 
 public sealed class PegawaiRingkas
 {

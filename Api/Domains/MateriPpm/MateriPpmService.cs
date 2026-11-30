@@ -1,6 +1,6 @@
 using Api.Shared;
 
-namespace Api.Domains;
+namespace Api.Domains.MateriPpm;
 
 public sealed class MateriPpmService(MateriPpmRepository repository)
 {

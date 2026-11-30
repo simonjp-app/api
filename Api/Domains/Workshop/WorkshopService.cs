@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Workshop;
 
 public sealed class WorkshopService(WorkshopRepository repository, PegawaiRepository pegawaiRepository)
 {

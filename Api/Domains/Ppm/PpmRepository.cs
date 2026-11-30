@@ -1,7 +1,7 @@
 using Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Domains;
+namespace Api.Domains.Ppm;
 
 public sealed class PpmRepository(AppDbContext db)
 {

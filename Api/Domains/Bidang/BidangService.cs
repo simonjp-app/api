@@ -1,6 +1,6 @@
 using Api.Shared;
 
-namespace Api.Domains;
+namespace Api.Domains.Bidang;
 
 public sealed class BidangService(BidangRepository repository)
 {

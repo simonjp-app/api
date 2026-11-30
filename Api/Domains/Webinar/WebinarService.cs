@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Webinar;
 
 public sealed class WebinarService(WebinarRepository repository, PegawaiRepository pegawaiRepository)
 {

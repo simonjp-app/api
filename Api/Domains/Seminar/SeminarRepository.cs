@@ -1,7 +1,7 @@
 using Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Domains;
+namespace Api.Domains.Seminar;
 
 public sealed class SeminarRepository(AppDbContext db)
 {

@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Coaching;
 
 public sealed class CoachingService(CoachingRepository repository, PegawaiRepository pegawaiRepository)
 {

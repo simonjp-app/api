@@ -1,6 +1,7 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Lc;
 
 public sealed class LcService(LcRepository repository, PegawaiRepository pegawaiRepository)
 {

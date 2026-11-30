@@ -1,7 +1,7 @@
 using Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Domains;
+namespace Api.Domains.MateriPpm;
 
 public sealed class MateriPpmRepository(AppDbContext db)
 {

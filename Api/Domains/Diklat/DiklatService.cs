@@ -1,6 +1,9 @@
 using Api.Shared;
+using Api.Domains.Pegawai;
+using Api.Domains.JenisPelatihan;
+using JenisPelatihanEntity = Api.Domains.JenisPelatihan.JenisPelatihan;
 
-namespace Api.Domains;
+namespace Api.Domains.Diklat;
 
 public sealed class DiklatService(DiklatRepository repository, PegawaiRepository pegawaiRepository, JenisPelatihanRepository jenisPelatihanRepository)
 {
@@ -78,7 +81,7 @@ public sealed class DiklatService(DiklatRepository repository, PegawaiRepository
         return true;
     }
 
-    private async Task<(Dictionary<string, string[]>? Errors, PegawaiRingkas? Pegawai, JenisPelatihan? JenisPelatihan)> ValidateAsync(
+    private async Task<(Dictionary<string, string[]>? Errors, PegawaiRingkas? Pegawai, JenisPelatihanEntity? JenisPelatihan)> ValidateAsync(
         DiklatInput input,
         CancellationToken cancellationToken)
     {

@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
+using Api.Domains.Pegawai;
 
-namespace Api.Domains;
+namespace Api.Domains.Ppm;
 
 public sealed class Ppm
 {
