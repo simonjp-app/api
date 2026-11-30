@@ -25,7 +25,7 @@ partial class _20261129194649_CreatePegawais
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Api.Models.PegawaiRingkas", b =>
+        modelBuilder.Entity("Api.Domains.PegawaiRingkas", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()

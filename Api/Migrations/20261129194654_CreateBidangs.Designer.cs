@@ -25,7 +25,7 @@ partial class _20261129194654_CreateBidangs
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Api.Models.Bidang", b =>
+        modelBuilder.Entity("Api.Domains.Bidang", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -56,7 +56,7 @@ partial class _20261129194654_CreateBidangs
                 b.ToTable("bidangs");
             });
 
-        modelBuilder.Entity("Api.Models.PegawaiRingkas", b =>
+        modelBuilder.Entity("Api.Domains.PegawaiRingkas", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()

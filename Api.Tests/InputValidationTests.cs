@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Api.Endpoints;
-using Api.Models;
+using Api.Domains;
+using Api.Shared;
 
 namespace Api.Tests;
 

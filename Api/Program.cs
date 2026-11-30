@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Api.Data;
-using Api.Endpoints;
+using Api.Domains;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
