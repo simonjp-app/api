@@ -25,11 +25,20 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 
 ### Struktur kode
 
-- Kode per domain ada di `Api/Domains/<Domain>/` dan berisi entity + Input,
-  endpoint, serta EF configuration domain tersebut.
+- Kode per domain ada di `Api/Domains/<Domain>/` dengan layer flat:
+  - `<Domain>.cs` — entity
+  - `<Domain>Input.cs` — DTO request + DataAnnotations
+  - `<Domain>Repository.cs` — akses EF Core (query, add, remove, save)
+  - `<Domain>Service.cs` — aturan bisnis + validasi (termasuk cek FK)
+  - `<Domain>Controller.cs` — layer HTTP MVC (`[ApiController]`, route, status code)
+  - `<Domain>Configuration.cs` — mapping tabel/kolom EF Core
+- Alur request: **Controller → Service → Repository → AppDbContext**.
 - Helper lintas domain ada di `Api/Shared/`; `AppDbContext` ada di `Api/Data/`.
+- Registrasi repository/service per domain ada di `Api/Shared/DependencyInjection.cs`.
 - Namespace domain memakai `Api.Domains` (flat) supaya tidak bentrok dengan nama
   entity (mis. namespace `Api.Domains.Bidang` bentrok dengan class `Bidang`).
+- Controller memakai snake_case untuk JSON (sesuai kontrak); validasi input
+  tetap lewat `InputValidation` agar error `422` konsisten.
 
 ## Aturan API
 

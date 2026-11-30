@@ -15,9 +15,3 @@ public sealed class Bidang
     [JsonPropertyName("bidang")]
     public string NamaBidang { get; set; } = string.Empty;
 }
-
-public sealed class BidangInput
-{
-    [Required, MaxLength(255)]
-    public string? Bidang { get; set; }
-}

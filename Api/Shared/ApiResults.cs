@@ -1,16 +1,22 @@
+using Microsoft.AspNetCore.Mvc;
+
 namespace Api.Shared;
 
 public static class ApiResults
 {
-    public static IResult NotFound()
+    public static IActionResult NotFound()
     {
-        return Results.Json(new { message = "Data tidak ditemukan." }, statusCode: StatusCodes.Status404NotFound);
+        return new ObjectResult(new { message = "Data tidak ditemukan." })
+        {
+            StatusCode = StatusCodes.Status404NotFound
+        };
     }
 
-    public static IResult Validation(Dictionary<string, string[]> errors)
+    public static IActionResult Validation(Dictionary<string, string[]> errors)
     {
-        return Results.Json(
-            new { message = "Data yang diberikan tidak valid.", errors },
-            statusCode: StatusCodes.Status422UnprocessableEntity);
+        return new ObjectResult(new { message = "Data yang diberikan tidak valid.", errors })
+        {
+            StatusCode = StatusCodes.Status422UnprocessableEntity
+        };
     }
 }

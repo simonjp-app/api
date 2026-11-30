@@ -15,9 +15,3 @@ public sealed class JenisPelatihan
     [JsonPropertyName("jenis_pelatihan")]
     public string NamaJenisPelatihan { get; set; } = string.Empty;
 }
-
-public sealed class JenisPelatihanInput
-{
-    [Required, MaxLength(255)]
-    public string? JenisPelatihan { get; set; }
-}

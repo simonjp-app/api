@@ -1,17 +1,31 @@
 using System.Text.Json;
 using Api.Data;
-using Api.Domains;
+using Api.Shared;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options => options.Filters.Add<BindingErrorFilter>())
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+    });
 
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+});
+
+builder.Services.AddDomainServices();
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    // Domain inputs are validated by InputValidation so the API keeps returning 422.
+    options.SuppressModelStateInvalidFilter = true;
 });
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
@@ -35,20 +49,6 @@ app.MapGet("/health/db", async (AppDbContext db, CancellationToken cancellationT
 
     return Results.Ok(new { status = "ok", database = version });
 });
-
-app.MapBidang();
-app.MapJenisPelatihan();
-app.MapPangkatGolongan();
-app.MapBelajarMandiri();
-app.MapCoaching();
-app.MapLc();
-app.MapMentoring();
-app.MapSeminar();
-app.MapWebinar();
-app.MapWorkshop();
-app.MapDiklat();
-app.MapPpm();
-app.MapMateriPpm();
 
 app.Run();
 
