@@ -61,8 +61,8 @@ layer domain tersebut.
 - `<Domain>Dto.cs` berisi:
   - `<Domain>Request` — payload create/update. Kalau create dan update bentuknya
     sama, pakai satu tipe; pisah hanya jika aturannya berbeda.
-  - `<Domain>Response` — bentuk baca. Kalau list/get/create/update sama, pakai
-    satu tipe; pisah hanya jika berbeda.
+  - `<Domain>Response` — bentuk baca untuk `GET` list dan `GET /{uuid}`. `POST`,
+    `PUT`, dan `DELETE` tidak mengembalikan body, jadi tidak butuh response DTO.
   - `<Domain>Mapping` — extension method `ToEntity`, `Apply`, dan `ToResponse`.
     Mapping ditulis manual, tanpa AutoMapper.
 - DTO lintas domain (mis. `PegawaiRingkasDto`, `JenisPelatihanRingkasDto`) ada di
@@ -108,7 +108,9 @@ layer domain tersebut.
   - jangan ada field `id` atau `*_id` di kontrak API
 - **Kolom audit tidak diekspos ke FE**: `created_at` dan `updated_at` tidak boleh
   muncul di response schema maupun input.
-- Response list berupa array langsung; `DELETE` mengembalikan `204`.
+- Response body hanya untuk `GET` list dan `GET /{uuid}` (`200`). `POST`
+  mengembalikan `201` + header `Location` tanpa body; `PUT` dan `DELETE`
+  mengembalikan `204` tanpa body.
 - Error `404` dan `422` memakai schema `Error` (`message`, opsional `errors`).
 - Data pegawai cukup `nip` + `nama`. **CRUD pegawai di-exclude dulu** dari spec.
 - `PegawaiRingkas` (uuid, nip, nama) tetap boleh ditempel read-only di record

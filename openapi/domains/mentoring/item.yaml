@@ -26,12 +26,8 @@ put:
         schema:
           $ref: ./MentoringInput.yaml
   responses:
-    '200':
+    '204':
       description: Data berhasil diubah.
-      content:
-        application/json:
-          schema:
-            $ref: ./Mentoring.yaml
     '404':
       $ref: ../../shared/NotFound.yaml
     '422':

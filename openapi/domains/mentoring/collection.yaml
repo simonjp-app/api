@@ -26,9 +26,10 @@ post:
   responses:
     '201':
       description: Data berhasil dibuat.
-      content:
-        application/json:
+      headers:
+        Location:
+          description: URL resource yang baru dibuat.
           schema:
-            $ref: ./Mentoring.yaml
+            type: string
     '422':
       $ref: ../../shared/ValidationError.yaml
