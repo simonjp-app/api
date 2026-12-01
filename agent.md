@@ -59,7 +59,8 @@ layer domain tersebut.
 - Error memakai `ErrorResponse` (`message`, opsional `errors`). Validasi
   DataAnnotations dipetakan ke `422` lewat `InvalidModelStateResponseFactory`.
 - Test integrasi ada di `Api.Tests/` (xUnit + `WebApplicationFactory<Program>`).
-  Jalankan dengan `dotnet test Api.Tests/Api.Tests.csproj`.
+  Jalankan dengan `dotnet test Api.slnx -c Release`. CI di
+  `.github/workflows/ci.yml` ikut menjalankan test dan mengunggah hasil `.trx`.
 
 ### DTO & serialisasi
 
