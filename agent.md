@@ -94,6 +94,8 @@ layer domain tersebut.
   dan fragment per domain. Swagger UI 5.32+ sudah mendukung OpenAPI 3.2.
 - Spec sumber harus **valid**. Untuk Swagger Editor (mis. editor.swagger.io),
   bundle dulu karena editor tersebut tidak membaca `$ref` antar-file.
+- Spec hanya berisi **kontrak API**. Jangan menulis detail implementasi backend
+  (skema/kolom database, EF Core, migration, nama file konfigurasi, dsb).
 - Field nullable ditulis dengan `type: [string, "null"]`, bukan `nullable: true`
   (keyword itu sudah tidak ada sejak OpenAPI 3.1).
 - **Tanpa API versioning** karena internal: server `http://localhost:5005`, jangan

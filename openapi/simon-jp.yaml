@@ -5,13 +5,13 @@ info:
   description: |-
     API CRUD untuk aplikasi monitoring jam pelatihan pegawai (SIMON JP).
 
-    Cakupan saat ini hanya operasi CRUD dasar untuk data master, pelatihan, pelatihan, diklat, PPM, dan materi PPM. CRUD pegawai, filter, pagination, autentikasi, dan endpoint rekap jam pelatihan belum termasuk.
+    Cakupan saat ini hanya operasi CRUD dasar untuk data master, pelatihan, diklat, PPM, dan materi PPM. CRUD pegawai, filter, pagination, autentikasi, dan endpoint rekap jam pelatihan belum termasuk.
 
-    Semua identifier memakai UUID. Kolom audit (`created_at`, `updated_at`) tidak diekspos ke API. Tanggal memakai format ISO `YYYY-MM-DD`.
+    Semua identifier memakai UUID. Tanggal memakai format ISO `YYYY-MM-DD`.
 security: []
 servers:
   - url: http://localhost:5005
-    description: Lokal (sesuai launchSettings.json)
+    description: Lokal
 tags:
   - name: Master Data / Bidang
     description: Bidang/unit kerja.
