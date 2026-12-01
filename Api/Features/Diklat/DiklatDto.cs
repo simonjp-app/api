@@ -3,7 +3,7 @@ using Api.Common.Dtos;
 
 namespace Api.Features.Diklat;
 
-public sealed class DiklatRequest
+public sealed class DiklatRequest : IValidatableObject
 {
     public Guid PegawaiUuid { get; set; }
     public Guid JenisPelatihanUuid { get; set; }
@@ -22,6 +22,16 @@ public sealed class DiklatRequest
 
     [MaxLength(255)]
     public string? Filename { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (SampaiTanggalPelaksanaan < DariTanggalPelaksanaan)
+        {
+            yield return new ValidationResult(
+                "sampaiTanggalPelaksanaan tidak boleh lebih awal dari dariTanggalPelaksanaan.",
+                [nameof(SampaiTanggalPelaksanaan)]);
+        }
+    }
 }
 
 public sealed class DiklatResponse

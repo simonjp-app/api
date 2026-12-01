@@ -10,10 +10,11 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - Spesifikasi API: root `openapi/simon-jp.yaml` (OpenAPI 3.2.1) dengan fragment
   per domain di `openapi/domains/<domain>/` dan komponen bersama di
   `openapi/shared/`.
-- Repo saat ini hanya berisi layer database ASP.NET Core (`net11.0`) dengan EF
-  Core + Npgsql: entity, konfigurasi mapping, dan migrations. Implementasi
-  endpoint (controller/service/repository/DTO) belum ada; kontrak API ada di
-  spec `openapi/` dan dijadikan acuan saat implementasi ditambahkan.
+- Repo berisi ASP.NET Core (`net11.0`) dengan dua bagian: kontrak API di
+  `openapi/` dan implementasi endpoint di `Api/Features/`. Implementasi saat ini
+  memakai data **in-memory (mock)** dan belum tersambung ke database. Layer EF
+  Core + Npgsql (entity, konfigurasi mapping, migrations) sudah disiapkan untuk
+  tahap berikutnya.
 - Database asli memakai PK `bigint`. Backend memakai skema Postgres baru dengan
   PK internal `id bigint generated always as identity`, kolom `uuid` dengan
   hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
@@ -50,8 +51,15 @@ layer domain tersebut.
   tipe entity di `AppDbContext`).
 - `BaseEntity` menyediakan `Id` (`long`, identity, tidak diekspos) dan `Uuid`
   (`Guid`). Jangan mendeklarasikan ulang `Id`/`Uuid` di entity.
-- `Program.cs` hanya menyiapkan `AppDbContext` dan endpoint probe `/health/db`.
-  Jangan tambahkan layer CRUD tanpa diminta.
+- `Program.cs` menyiapkan controller, `AppDbContext` (belum dipakai endpoint),
+  seeder mock, dan endpoint probe `/health/db`.
+- Endpoint memakai `InMemoryStore<T>` (singleton) dari `Api/Common/`, bukan
+  database. `MockSeed` mengisi data pegawai dan jenis pelatihan awal. FK (`*Uuid`)
+  divalidasi terhadap store mock dan menghasilkan `422` jika tidak ditemukan.
+- Error memakai `ErrorResponse` (`message`, opsional `errors`). Validasi
+  DataAnnotations dipetakan ke `422` lewat `InvalidModelStateResponseFactory`.
+- Test integrasi ada di `Api.Tests/` (xUnit + `WebApplicationFactory<Program>`).
+  Jalankan dengan `dotnet test Api.Tests/Api.Tests.csproj`.
 
 ### DTO & serialisasi
 
