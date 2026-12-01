@@ -18,7 +18,7 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
   PK internal `id bigint generated always as identity`, kolom `uuid` dengan
   hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
   `uuid` dan `*_uuid`; `id`/`*_id` tidak diekspos. Skema dikelola lewat EF Core
-  migrations di `Api/Migrations`, dengan satu migration per tabel.
+  migrations di `Api/Data/Migrations`, dengan satu migration per tabel.
 - Terapkan migration dengan:
 
   ```bash
@@ -27,16 +27,27 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 
 ### Struktur kode
 
-- Kode per domain ada di `Api/Domains/<Domain>/` dengan layer database:
-  - `<Domain>.cs` — entity EF Core
+Struktur **feature folder** (vertical slice): satu folder per domain berisi semua
+layer domain tersebut.
+
+- `Api/Features/<Domain>/` berisi file domain:
+  - `<Domain>.cs` — entity EF Core, inherit `Api.Common.BaseEntity`
   - `<Domain>Configuration.cs` — mapping tabel/kolom/index EF Core
+  - `<Domain>Controller.cs` — layer HTTP MVC
+  - `<Domain>Service.cs` — logika bisnis (opsional, hanya jika memang kompleks)
+  - `<Domain>Dto.cs` — DTO request & response
+- Nama folder domain tetap **singular**, sama dengan nama entity
+  (`Features/Bidang/`, `Features/Diklat/`), walaupun controller/route boleh plural.
 - `AppDbContext` ada di `Api/Data/AppDbContext.cs`, dengan design-time factory di
-  `Api/Data/AppDbContextFactory.cs`.
-- Helper lintas domain ada di `Api/Shared/` (mis. `MapColumns()` untuk snake_case).
-- Namespace mengikuti folder domain: `Api.Domains.<Domain>`.
+  `Api/Data/AppDbContextFactory.cs` dan migrations di `Api/Data/Migrations/`.
+  1 `DbContext` terpusat untuk semua entity.
+- Utility lintas domain (mis. `BaseEntity`, `MapColumns()`) ada di `Api/Common/`.
+- Namespace mengikuti folder: `Api.Features.<Domain>`, `Api.Data`, `Api.Common`.
 - Karena nama entity sama dengan nama namespace, referensi lintas domain memakai
   alias/fully-qualified type (mis. `JenisPelatihanEntity` di domain Diklat dan
   tipe entity di `AppDbContext`).
+- `BaseEntity` menyediakan `Id` (`long`, identity, tidak diekspos) dan `Uuid`
+  (`Guid`). Jangan mendeklarasikan ulang `Id`/`Uuid` di entity.
 - `Program.cs` hanya menyiapkan `AppDbContext` dan endpoint probe `/health/db`.
   Jangan tambahkan layer CRUD tanpa diminta.
 
@@ -48,7 +59,7 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
    dotnet ef migrations add Create<Table> --project Api --startup-project Api
    ```
 3. Terapkan dengan perintah di bagian konteks proyek.
-4. Jangan mengedit file di `Api/Migrations` secara manual.
+4. Jangan mengedit file di `Api/Data/Migrations` secara manual.
 
 ## Aturan API
 
