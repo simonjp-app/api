@@ -6,38 +6,38 @@ properties:
     format: uuid
     readOnly: true
     example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
-  nomor_surat:
+  nomorSurat:
     type:
       - string
       - 'null'
     maxLength: 255
     example: 800/456/2026
-  nama_pemateri:
+  namaPemateri:
     type:
       - string
       - 'null'
     maxLength: 255
     example: Dr. Siti Aminah
-  materi_pengembangan:
+  materiPengembangan:
     type: string
     maxLength: 255
     example: Manajemen Risiko
-  tanggal_pelaksanaan:
+  tanggalPelaksanaan:
     type: string
     format: date
     example: '2026-11-20'
-  link_materi:
+  linkMateri:
     type:
       - string
       - 'null'
     maxLength: 255
     example: https://example.com/materi.pdf
-  link_dokumentasi:
+  linkDokumentasi:
     type:
       - string
       - 'null'
     maxLength: 255
     example: https://example.com/dokumentasi
 required:
-  - materi_pengembangan
-  - tanggal_pelaksanaan
+  - materiPengembangan
+  - tanggalPelaksanaan

@@ -6,37 +6,37 @@ properties:
     format: uuid
     readOnly: true
     example: 9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b
-  pegawai_uuid:
+  pegawaiUuid:
     type: string
     format: uuid
     example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
     description: UUID pegawai pemilik record.
   pegawai:
     $ref: ../../shared/PegawaiRingkas.yaml
-  jenis_pelatihan_uuid:
+  jenisPelatihanUuid:
     type: string
     format: uuid
     example: 7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f
     description: UUID jenis pelatihan.
-  jenis_pelatihan:
+  jenisPelatihan:
     $ref: ../../shared/JenisPelatihanRingkas.yaml
-  nomor_surat:
+  nomorSurat:
     type: string
     maxLength: 255
     example: 800/123/2026
-  materi_pengembangan:
+  materiPengembangan:
     type: string
     maxLength: 255
     example: Manajemen Risiko
-  dari_tanggal_pelaksanaan:
+  dariTanggalPelaksanaan:
     type: string
     format: date
     example: '2026-11-18'
-  sampai_tanggal_pelaksanaan:
+  sampaiTanggalPelaksanaan:
     type: string
     format: date
     example: '2026-11-20'
-  jumlah_jam_pelatihan:
+  jumlahJamPelatihan:
     type: integer
     format: int32
     minimum: 1
@@ -48,10 +48,10 @@ properties:
     maxLength: 255
     example: sertifikat-diklat.pdf
 required:
-  - pegawai_uuid
-  - jenis_pelatihan_uuid
-  - nomor_surat
-  - materi_pengembangan
-  - dari_tanggal_pelaksanaan
-  - sampai_tanggal_pelaksanaan
-  - jumlah_jam_pelatihan
+  - pegawaiUuid
+  - jenisPelatihanUuid
+  - nomorSurat
+  - materiPengembangan
+  - dariTanggalPelaksanaan
+  - sampaiTanggalPelaksanaan
+  - jumlahJamPelatihan

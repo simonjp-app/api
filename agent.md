@@ -17,7 +17,8 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - Database asli memakai PK `bigint`. Backend memakai skema Postgres baru dengan
   PK internal `id bigint generated always as identity`, kolom `uuid` dengan
   hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
-  `uuid` dan `*_uuid`; `id`/`*_id` tidak diekspos. Skema dikelola lewat EF Core
+  `uuid` dan `*Uuid`; `id`/`*_id` tidak diekspos. Nama kolom database memakai
+  snake_case, sedangkan JSON API memakai camelCase. Skema dikelola lewat EF Core
   migrations di `Api/Data/Migrations`, dengan satu migration per tabel.
 - Terapkan migration dengan:
 
@@ -66,10 +67,12 @@ layer domain tersebut.
     Mapping ditulis manual, tanpa AutoMapper.
 - DTO lintas domain (mis. `PegawaiRingkasDto`, `JenisPelatihanRingkasDto`) ada di
   `Api/Common/Dtos/` beserta extension mapping-nya.
+- JSON memakai **camelCase** (default serializer ASP.NET Core, mis.
+  `pegawaiUuid`, `jumlahJam`). Jangan memasang `JsonNamingPolicy.SnakeCaseLower`
+  dan jangan menambahkan `[JsonPropertyName]` per properti.
+- snake_case hanya untuk nama kolom database (`MapColumns()` / `[Column]`).
 - Request memakai **DataAnnotations** (`[Required]`, `[MaxLength]`, `[Range]`) agar
-  validasi menghasilkan 422. Keberadaan FK (`*_uuid`) dicek di service.
-- JSON memakai snake_case: `JsonNamingPolicy.SnakeCaseLower` dipasang saat
-  controller didaftarkan. Jangan menambahkan `[JsonPropertyName]` per properti.
+  validasi menghasilkan 422. Keberadaan FK (`*Uuid`) dicek di service.
 - Nama properti DTO memakai PascalCase sesuai makna kontrak: `Bidang`,
   `JenisPelatihan`, `NomorSurat`, dst (bukan nama kolom DB seperti `NamaBidang`).
 
@@ -99,7 +102,7 @@ layer domain tersebut.
 - **Semua identifier memakai UUID**, bukan `id`:
   - primary key: `uuid` (`type: string`, `format: uuid`)
   - path parameter: `/{uuid}`
-  - foreign key: `pegawai_uuid`, `jenis_pelatihan_uuid`
+  - foreign key: `pegawaiUuid`, `jenisPelatihanUuid`
   - jangan ada field `id` atau `*_id` di kontrak API
 - **Kolom audit tidak diekspos ke FE**: `created_at` dan `updated_at` tidak boleh
   muncul di response schema maupun input.
@@ -165,12 +168,12 @@ Pola tiap resource: `GET` list, `POST` create, `GET /{uuid}`, `PUT /{uuid}`,
 
 ### Aturan data & validasi
 
-- `jenis_pelatihan` hanya dipakai oleh `diklat` (FK `jenis_pelatihan_uuid`);
+- `jenisPelatihan` hanya dipakai oleh `diklat` (FK `jenisPelatihanUuid`);
   resource pelatihan lain tidak punya jenis pelatihan.
 - `nip` unik.
-- `jumlah_jam` dan `jumlah_jam_pelatihan` minimal `1`.
-- Pada diklat, `sampai_tanggal_pelaksanaan` tidak boleh lebih awal dari
-  `dari_tanggal_pelaksanaan`.
+- `jumlahJam` dan `jumlahJamPelatihan` minimal `1`.
+- Pada diklat, `sampaiTanggalPelaksanaan` tidak boleh lebih awal dari
+  `dariTanggalPelaksanaan`.
 - Tanggal memakai format ISO `YYYY-MM-DD`.
 
 ## Konvensi kerja agent
