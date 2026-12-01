@@ -10,8 +10,10 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - Spesifikasi API: root `openapi/simon-jp.yaml` (OpenAPI 3.2.1) dengan fragment
   per domain di `openapi/domains/<domain>/` dan komponen bersama di
   `openapi/shared/`.
-- Repo berisi ASP.NET Core (`net11.0`) dengan endpoint CRUD sesuai spec,
-  memakai EF Core + Npgsql.
+- Repo saat ini hanya berisi layer database ASP.NET Core (`net11.0`) dengan EF
+  Core + Npgsql: entity, konfigurasi mapping, dan migrations. Implementasi
+  endpoint (controller/service/repository/DTO) belum ada; kontrak API ada di
+  spec `openapi/` dan dijadikan acuan saat implementasi ditambahkan.
 - Database asli memakai PK `bigint`. Backend memakai skema Postgres baru dengan
   PK internal `id bigint generated always as identity`, kolom `uuid` dengan
   hash index (non-unique), dan FK internal `*_id`. Kontrak API tetap memakai
@@ -25,22 +27,28 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 
 ### Struktur kode
 
-- Kode per domain ada di `Api/Domains/<Domain>/` dengan layer flat:
-  - `<Domain>.cs` — entity
-  - `<Domain>Input.cs` — DTO request + DataAnnotations
-  - `<Domain>Repository.cs` — akses EF Core (query, add, remove, save)
-  - `<Domain>Service.cs` — aturan bisnis + validasi (termasuk cek FK)
-  - `<Domain>Controller.cs` — layer HTTP MVC (`[ApiController]`, route, status code)
-  - `<Domain>Configuration.cs` — mapping tabel/kolom EF Core
-- Alur request: **Controller → Service → Repository → AppDbContext**.
-- Helper lintas domain ada di `Api/Shared/`; `AppDbContext` ada di `Api/Data/`.
-- Registrasi repository/service per domain ada di `Api/Shared/DependencyInjection.cs`.
+- Kode per domain ada di `Api/Domains/<Domain>/` dengan layer database:
+  - `<Domain>.cs` — entity EF Core
+  - `<Domain>Configuration.cs` — mapping tabel/kolom/index EF Core
+- `AppDbContext` ada di `Api/Data/AppDbContext.cs`, dengan design-time factory di
+  `Api/Data/AppDbContextFactory.cs`.
+- Helper lintas domain ada di `Api/Shared/` (mis. `MapColumns()` untuk snake_case).
 - Namespace mengikuti folder domain: `Api.Domains.<Domain>`.
 - Karena nama entity sama dengan nama namespace, referensi lintas domain memakai
   alias/fully-qualified type (mis. `JenisPelatihanEntity` di domain Diklat dan
   tipe entity di `AppDbContext`).
-- Controller memakai snake_case untuk JSON (sesuai kontrak); validasi input
-  tetap lewat `InputValidation` agar error `422` konsisten.
+- `Program.cs` hanya menyiapkan `AppDbContext` dan endpoint probe `/health/db`.
+  Jangan tambahkan layer CRUD tanpa diminta.
+
+### Menambah perubahan skema
+
+1. Ubah entity dan/atau `<Domain>Configuration.cs`.
+2. Buat migration baru (satu migration per tabel):
+   ```bash
+   dotnet ef migrations add Create<Table> --project Api --startup-project Api
+   ```
+3. Terapkan dengan perintah di bagian konteks proyek.
+4. Jangan mengedit file di `Api/Migrations` secara manual.
 
 ## Aturan API
 
@@ -68,14 +76,17 @@ Ikuti aturan ini saat mengubah spec, menulis kode, atau membuat commit.
 - `PegawaiRingkas` (uuid, nip, nama) tetap boleh ditempel read-only di record
   pelatihan/diklat/PPM.
 
-### Cakupan saat ini
+### Cakupan spec saat ini
 
-Sudah ada:
+Spec sudah mendefinisikan:
 
 - CRUD master: bidang, jenis pelatihan, pangkat golongan
 - CRUD pelatihan: belajar mandiri, coaching, LC, mentoring, seminar, webinar, workshop
 - CRUD diklat
 - CRUD PPM dan materi PPM
+
+Skema database (entity + configuration + migrations) sudah mencakup semua
+resource di atas. Implementasi endpoint belum ada.
 
 Belum termasuk (jangan ditambahkan tanpa diminta):
 

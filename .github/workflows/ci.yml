@@ -52,9 +52,6 @@ jobs:
       - name: Apply migrations
         run: dotnet ef database update --project Api/Api.csproj --startup-project Api/Api.csproj --configuration Release --no-build
 
-      - name: Test
-        run: dotnet test Api.Tests/Api.Tests.csproj -c Release --no-build
-
       - name: Publish
         run: dotnet publish Api/Api.csproj -c Release -o artifacts/publish --no-restore
 
