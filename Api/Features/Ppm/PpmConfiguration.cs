@@ -1,7 +1,7 @@
+using Api.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-using Api.Common;
 namespace Api.Features.Ppm;
 
 public sealed class PpmConfiguration : IEntityTypeConfiguration<Ppm>

@@ -35,13 +35,14 @@ layer domain tersebut.
   - `<Domain>Configuration.cs` — mapping tabel/kolom/index EF Core
   - `<Domain>Controller.cs` — layer HTTP MVC
   - `<Domain>Service.cs` — logika bisnis (opsional, hanya jika memang kompleks)
-  - `<Domain>Dto.cs` — DTO request & response
+  - `<Domain>Dto.cs` — `<Domain>Request`, `<Domain>Response`, dan `<Domain>Mapping`
 - Nama folder domain tetap **singular**, sama dengan nama entity
   (`Features/Bidang/`, `Features/Diklat/`), walaupun controller/route boleh plural.
 - `AppDbContext` ada di `Api/Data/AppDbContext.cs`, dengan design-time factory di
   `Api/Data/AppDbContextFactory.cs` dan migrations di `Api/Data/Migrations/`.
   1 `DbContext` terpusat untuk semua entity.
-- Utility lintas domain (mis. `BaseEntity`, `MapColumns()`) ada di `Api/Common/`.
+- Utility lintas domain (mis. `BaseEntity`, `MapColumns()`) ada di `Api/Common/`;
+  DTO yang dipakai lintas domain ada di `Api/Common/Dtos/`.
 - Namespace mengikuti folder: `Api.Features.<Domain>`, `Api.Data`, `Api.Common`.
 - Karena nama entity sama dengan nama namespace, referensi lintas domain memakai
   alias/fully-qualified type (mis. `JenisPelatihanEntity` di domain Diklat dan
@@ -50,6 +51,27 @@ layer domain tersebut.
   (`Guid`). Jangan mendeklarasikan ulang `Id`/`Uuid` di entity.
 - `Program.cs` hanya menyiapkan `AppDbContext` dan endpoint probe `/health/db`.
   Jangan tambahkan layer CRUD tanpa diminta.
+
+### DTO & serialisasi
+
+- Entity **tidak** memakai atribut serialisasi (`[JsonIgnore]`, `[JsonPropertyName]`)
+  maupun properti tampilan (`[NotMapped] *Uuid`). Entity hanya berisi mapping
+  database (`[Column]` atau Fluent API).
+- `<Domain>Dto.cs` berisi:
+  - `<Domain>Request` — payload create/update. Kalau create dan update bentuknya
+    sama, pakai satu tipe; pisah hanya jika aturannya berbeda.
+  - `<Domain>Response` — bentuk baca. Kalau list/get/create/update sama, pakai
+    satu tipe; pisah hanya jika berbeda.
+  - `<Domain>Mapping` — extension method `ToEntity`, `Apply`, dan `ToResponse`.
+    Mapping ditulis manual, tanpa AutoMapper.
+- DTO lintas domain (mis. `PegawaiRingkasDto`, `JenisPelatihanRingkasDto`) ada di
+  `Api/Common/Dtos/` beserta extension mapping-nya.
+- Request memakai **DataAnnotations** (`[Required]`, `[MaxLength]`, `[Range]`) agar
+  validasi menghasilkan 422. Keberadaan FK (`*_uuid`) dicek di service.
+- JSON memakai snake_case: `JsonNamingPolicy.SnakeCaseLower` dipasang saat
+  controller didaftarkan. Jangan menambahkan `[JsonPropertyName]` per properti.
+- Nama properti DTO memakai PascalCase sesuai makna kontrak: `Bidang`,
+  `JenisPelatihan`, `NomorSurat`, dst (bukan nama kolom DB seperti `NamaBidang`).
 
 ### Menambah perubahan skema
 

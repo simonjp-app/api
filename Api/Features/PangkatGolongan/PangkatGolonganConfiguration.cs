@@ -1,7 +1,7 @@
+using Api.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-using Api.Common;
 namespace Api.Features.PangkatGolongan;
 
 public sealed class PangkatGolonganConfiguration : IEntityTypeConfiguration<PangkatGolongan>

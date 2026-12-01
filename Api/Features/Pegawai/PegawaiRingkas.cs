@@ -1,5 +1,5 @@
-
 using Api.Common;
+
 namespace Api.Features.Pegawai;
 
 public sealed class PegawaiRingkas : BaseEntity

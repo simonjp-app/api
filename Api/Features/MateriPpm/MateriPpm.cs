@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Api.Common;
 
 namespace Api.Features.MateriPpm;

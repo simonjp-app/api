@@ -1,6 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Serialization;
 using Api.Common;
 using Api.Features.Pegawai;
 
@@ -8,11 +5,7 @@ namespace Api.Features.Webinar;
 
 public sealed class Webinar : BaseEntity
 {
-    [JsonIgnore]
     public long PegawaiId { get; set; }
-
-    [NotMapped]
-    public Guid PegawaiUuid => Pegawai?.Uuid ?? Guid.Empty;
 
     public PegawaiRingkas? Pegawai { get; set; }
 
