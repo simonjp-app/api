@@ -1,0 +1,5 @@
+# The image only needs the publish output from the CI build.
+*
+!artifacts/
+!artifacts/publish/
+!artifacts/publish/**
